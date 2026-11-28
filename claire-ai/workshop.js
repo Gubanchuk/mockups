@@ -5,6 +5,7 @@
   // A new document can match :focus-visible on a heading or dialog button
   // focused by the preview itself, even when the reviewer used the mouse.
   const keyboardKey='claire-workshop-keyboard';
+  const previewSettingsKey='claire-preview-settings-open';
   function restoreEntryFocus() {
     let keyboard=false;
     try { keyboard=sessionStorage.getItem(keyboardKey)==='1'; } catch {}
@@ -18,7 +19,12 @@
     } catch {}
   }
   restoreEntryFocus();
-  window.addEventListener('pageshow',event=>{if(event.persisted) restoreEntryFocus();});
+  window.addEventListener('pageshow',event=>{
+    if (!event.persisted) return;
+    restoreEntryFocus();
+    const settings=document.querySelector('.ws-preview-disclosure');
+    if (settings) settings.open=previewSettingsOpen(settings.open);
+  });
   document.addEventListener('pointerdown',()=>resumeInteractiveFocus(false),true);
   document.addEventListener('keydown',event=>{
     if(['Tab','Enter',' ','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) resumeInteractiveFocus(true);
@@ -107,7 +113,7 @@
     document.getElementById('workshop').innerHTML=
       '<header class="ws-mast"><div class="ws-identity">'+brand()+'</div><div class="ws-mast-tools">'+more+localTools+'</div></header>'+
       '<main class="ws-layout ws-catalog"><h1>'+title+'</h1>'+(examples?exampleLinks():
-      '<p class="ws-intro">'+t('Откройте один из вариантов. Настройки для отзыва собраны в блоке «Выбор команды».','Open a version. The choices for your feedback are grouped under “Team choices”.')+'</p>'+
+      '<p class="ws-intro">'+t('Откройте один из вариантов. Чтобы сравнить настройки и экраны, нажмите «Настройки макета».','Open a version, then select “Preview settings” to compare options and screens.')+'</p>'+
       '<div class="ws-versions">'+versions.map(versionCard).join('')+'</div>')+'</main>';
   }
   function currentEntry() {
@@ -293,10 +299,9 @@
       options.map(([id,label,hash])=>'<a data-lesson-case="'+id+'" href="'+
         memberUrl('lesson',{lessonCase:id})+hash+'"'+(selected===id?' aria-current="true"':'')+'>'+label+'</a>').join('')+'</div>';
   }
-  const compactBar=matchMedia('(max-width: 820px)');
-  compactBar.addEventListener('change',()=>{
-    for (const group of document.querySelectorAll('.ws-choices,.ws-scenarios')) group.open=!compactBar.matches;
-  });
+  function previewSettingsOpen(fallback=false) {
+    try { return sessionStorage.getItem(previewSettingsKey)==='1'; } catch { return fallback; }
+  }
   function syncBarHeight(bar) {
     const height=bar.getBoundingClientRect().height;
     document.body.style.setProperty('--ws-bar-height',height+'px');
@@ -320,18 +325,16 @@
         t('Карточка ошибок и напоминание настраиваются в кабинете.','Set the mistake card and reminder on the dashboard.') :
         t('Перейдите в кабинет, чтобы выбрать вариант работы, карточку ошибок или напоминание.',
           'Open the dashboard to change the version, mistake card, or reminder.'))+'</p>';
-      const wasOpen=b.querySelector('.ws-choices')?.open ?? (!compactBar.matches || ['mistakes','reminder'].includes(qp.get('focus')));
-      const scenariosOpen=b.querySelector('.ws-scenarios')?.open ?? !compactBar.matches;
+      const wasOpen=b.querySelector('.ws-preview-disclosure')?.open ?? previewSettingsOpen();
       const examples=layout.place==='lesson' ? lessonCaseNav() : chemistrySampleSelect()+sessionNav();
-      const scenarioLabel=layout.place==='cabinet' && qp.get('session')==='next' ?
-        t('Следующее занятие','Next session') : t('Сценарий','Scenario');
-      const scenarios=examples ? '<details class="ws-scenarios"'+(scenariosOpen?' open':'')+'><summary>'+
-        scenarioLabel+'</summary><div class="ws-examples">'+examples+'</div></details>' : '';
-      b.innerHTML='<details class="ws-choices"'+(wasOpen?' open':'')+'><summary>'+t('Выбор команды','Team choices')+
-        '</summary><div class="ws-choice-fields">'+versionSelect(versionAvailable)+cardSelect(dashboardOptions)+styleSelect()+
-        reminderSelect(dashboardOptions)+'</div>'+choiceNote+'</details>'+
+      const scenarios=examples ? '<div class="ws-examples">'+examples+'</div>' : '';
+      b.innerHTML='<details class="ws-preview-disclosure"'+(wasOpen?' open':'')+'><summary class="ws-preview-toggle">'+
+        t('Настройки макета','Preview settings')+'</summary><div class="ws-preview-panel">'+
+        '<section class="ws-choices" aria-labelledby="ws-choices-title"><h2 id="ws-choices-title">'+t('Выбор команды','Team choices')+
+        '</h2><div class="ws-choice-fields">'+versionSelect(versionAvailable)+cardSelect(dashboardOptions)+styleSelect()+
+        reminderSelect(dashboardOptions)+'</div>'+choiceNote+'</section>'+
         '<div class="ws-view"><div class="ws-view-head"><b>'+t('Просмотр','Preview')+'</b>'+home+'<div class="ws-share">'+copyButton()+
-        '</div></div><div class="ws-view-controls">'+placeNav()+scenarios+'</div></div>';
+        '</div></div><div class="ws-view-controls">'+placeNav()+scenarios+'</div></div></div></details>';
     } else b.innerHTML=home+'<span class="ws-current">'+title+'</span>'+styleSelect()+lessonCaseNav();
     if(!b.isConnected)document.body.prepend(b);
     syncBarHeight(b);
@@ -376,6 +379,12 @@
     }
   });
   document.addEventListener('click',async event=>{
+    const settingsToggle=event.target.closest('.ws-preview-toggle');
+    if (settingsToggle) {
+      // The summary flips the details state after its click handler runs.
+      try { sessionStorage.setItem(previewSettingsKey,settingsToggle.parentElement.open?'0':'1'); } catch {}
+      return;
+    }
     const current=event.target.closest('.ws-bar a[aria-current]');
     if (current && (current.hasAttribute('data-place-link') || current.dataset.session===qp.get('session') ||
         current.dataset.lessonCase===qp.get('lessonCase'))) {
