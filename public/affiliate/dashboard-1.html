@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links | YourBestGrade Affiliate Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #183261;
+    --navy-deep: #0e2c56;
+    --blue: #1e5290;
+    --orange: #ef561f;
+    --orange-hover: #c8430f;
+    --ground: #eff5fe;
+    --surface: #eeeff5;
+    --panel-tint: #f6f9fe;
+    --line: #e3e9f2;
+    --ink: #1f2a3c;
+    --muted: #56657c;
+    --field: #c9d6e8;
+    --hold-bg: #e3ecf9;
+    --avail-bg: #e2f4e6;
+    --avail-ink: #146c2e;
+    --avail-bar: #1cbb3f;
+    --paid-bg: #eeeff5;
+    --paid-ink: #3f4a5c;
+    --refund-bg: #fdecea;
+    --refund-ink: #9b1c1c;
+    --footer-note: #7e9ac1;
+  }
+
+  * { box-sizing: border-box; }
+  html { scrollbar-color: #b9c9df var(--ground); }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    font-family: "Poppins", Arial, sans-serif; color: var(--ink); background: var(--ground); -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--blue); color: #fff; }
+  input { caret-color: var(--blue); }
+  a { color: var(--blue); text-underline-offset: 3px; }
+  a:hover { color: var(--orange); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+  img { max-width: 100%; }
+  svg.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Mockup toolbar (not part of the page) ---------- */
+  .mock-bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 20px; background: #16202e; color: #c7d2e1; font: 500 12px/1 "Poppins", Arial, sans-serif; }
+  .mock-group { display: flex; align-items: center; gap: 8px; }
+  .mock-group span { color: #8d9bb0; }
+  .mock-seg { display: flex; background: #243142; border-radius: 6px; padding: 2px; }
+  .mock-seg button { font: inherit; color: #c7d2e1; background: none; border: 0; cursor: pointer; padding: 7px 10px; border-radius: 4px; }
+  .mock-seg button:hover { color: #fff; }
+  .mock-seg button[aria-pressed="true"] { background: #f3f6fb; color: #16202e; }
+  .mock-sample { margin-left: auto; padding: 6px 10px; border: 1px dashed #8d9bb0; border-radius: 4px; color: #e6edf6; }
+  body[data-bare="1"] .mock-bar { display: none; }
+
+  /* ---------- Site header (same as the login pages) ---------- */
+  .site-header { background: #fff; border-bottom: 0.5px solid #d3d3d3; box-shadow: 0 2px 17px 5px rgba(23, 106, 184, 0.1); position: relative; z-index: 5; }
+  .site-header__inner { max-width: 1140px; margin: 0 auto; height: 74px; display: flex; align-items: center; padding: 0 24px 0 40px; }
+  .site-header__logo img { display: block; width: 158px; height: auto; }
+  .site-header__logo--ybg img { width: 130px; }
+  .site-header__menu { display: flex; gap: 30px; margin-left: 40px; }
+  .site-header__menu a { color: #000; text-decoration: none; font-size: 12.9px; font-weight: 500; letter-spacing: 0.02em; }
+  .site-header__menu a:hover { color: var(--orange); }
+  .chrome { display: none; }
+  body[data-chrome="program"] .chrome--program,
+  body[data-chrome="hesi"] .chrome--hesi,
+  body[data-chrome="schools"] .chrome--schools,
+  body[data-chrome="ybg"] .chrome--ybg { display: block; }
+
+  /* Program logo: the YourBestGrade mark plus the program name, laid out like the HESI Exam Study logo */
+  .program-logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+  .site-header__logo.program-logo img { width: 104px; }
+  .program-logo__rule { width: 1.5px; height: 44px; background: #e3d3c3; border-radius: 1px; }
+  .program-logo__words { display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 15.5px; line-height: 1.02; letter-spacing: 0.01em; text-transform: uppercase; }
+  .program-logo__words span:first-child { color: #434343; }
+  .program-logo__words span:last-child { color: #1768b8; }
+
+  /* ---------- Dashboard frame ---------- */
+  .dash { flex: 1 0 auto; width: 100%; max-width: 1180px; margin: 0 auto; padding: 36px 24px 72px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+  body[data-menu="top"] .dash { grid-template-columns: minmax(0, 1fr); }
+  .panel { background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(24, 50, 97, 0.07), 0 1px 2px rgba(24, 50, 97, 0.06); }
+
+  /* Side menu */
+  .side { padding: 22px 14px; position: sticky; top: 24px; }
+  body[data-menu="top"] .side { display: none; }
+  .who { padding: 0 10px 18px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
+  .who strong { display: block; color: var(--navy); font-size: 15px; font-weight: 600; }
+  .who span { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+  .side .who__logout { display: none; }
+  .nav { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .nav a, .logout {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    color: var(--blue); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer;
+    background: none; border: 0; font-family: inherit; width: 100%; text-align: left;
+  }
+  .nav a:hover, .logout:hover { background: var(--surface); color: var(--blue); }
+  .nav a[aria-current="page"] { background: var(--surface); font-weight: 600; color: var(--navy); }
+  .side .logout { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--muted); }
+
+  /* Top menu */
+  .topbar { display: none; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; margin: 0 0 22px; }
+  body[data-menu="top"] .topbar { display: flex; }
+  .topbar .nav { display: flex; gap: 4px; }
+  .topbar .who-inline { margin-left: auto; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+  .topbar .who-inline strong { color: var(--navy); font-weight: 600; }
+  .topbar .logout { width: auto; color: var(--muted); }
+
+  /* Sections */
+  .section { display: none; }
+  body[data-section="links"] .section--links,
+  body[data-section="commissions"] .section--commissions,
+  body[data-section="earnings"] .section--earnings,
+  body[data-section="payouts"] .section--payouts,
+  body[data-section="settings"] .section--settings,
+  body[data-section="terms"] .section--terms { display: block; }
+  .page-title { margin: 4px 0 18px; color: var(--navy); font-size: 26px; font-weight: 600; line-height: 1.25; }
+  .page-lead { margin: -8px 0 20px; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 70ch; }
+
+  /* Links */
+  .links { padding: 6px 0; }
+  .link-row { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(260px, 2fr) 60px 100px 76px; gap: 18px; align-items: center; padding: 18px 24px; }
+  .link-row + .link-row { border-top: 1px solid var(--line); }
+  .link-head { padding-top: 14px; padding-bottom: 10px; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+  .link-head span:nth-child(n+3), .link-row .count { text-align: right; }
+  .link-name strong { display: block; color: var(--navy); font-size: 14.5px; font-weight: 600; }
+  .link-name span { display: block; margin-top: 3px; color: var(--muted); font-size: 12.5px; }
+  .copy { display: flex; gap: 8px; align-items: center; }
+  .link-url { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--field); border-radius: 6px; background: #f8fafd; font-size: 13px; line-height: 1.45; color: var(--ink); user-select: all; }
+  .copy button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--orange); color: #fff; font: 600 13.5px "Poppins", Arial, sans-serif; cursor: pointer; transition: background-color 160ms ease-out; }
+  .copy button:hover { background: var(--orange-hover); }
+  .copy button.is-copied { background: var(--avail-ink); }
+  .copy button svg.icon { width: 16px; height: 16px; stroke-width: 2; }
+  .count { color: var(--ink); font-size: 15px; font-weight: 500; }
+  .count small { display: none; }
+
+  /* Commissions: the rates table, in Links or on a page of its own */
+  .section--links .rates { margin: 22px 0 0; }
+  .rates { padding: 2px 0 4px; }
+  .rates__title { margin: 0; padding: 18px 24px 4px; color: var(--navy); font-size: 17px; font-weight: 600; }
+  .rates__lead { margin: 0; padding: 4px 24px 6px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .rates thead th { padding: 12px 24px 10px; }
+  .rates tbody td { padding: 13px 24px; }
+  .rates tbody tr:not(.rates__group):hover td { background: #fafcff; }
+  .rates__plan { color: var(--navy); font-weight: 500; }
+  .rates__earn { color: var(--navy); font-size: 15px; font-weight: 600; }
+  .rates__earn small { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; font-weight: 400; }
+  body[data-variant="page"] .section--links .rates { display: none; }
+  body[data-variant="links"] .nav [data-go="commissions"],
+  body[data-variant="links"] .mock-seg button[data-value="commissions"] { display: none; }
+
+  /* Earnings */
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .stats b { color: var(--navy); font-size: 15px; font-weight: 600; margin-left: 6px; }
+  .hold-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 90ch; }
+  .hold-note svg.icon { width: 16px; height: 16px; margin-top: 2px; color: var(--blue); }
+
+  .ledger { overflow: hidden; }
+
+  /* Ledger: the balances come first; a balance opens the orders behind it */
+  .page-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin: 4px 0 18px; }
+  .page-head .page-title { margin: 0; }
+  .all-orders { display: inline-flex; align-items: center; gap: 6px; padding: 6px 2px; background: none; border: 0; font: 500 14px "Poppins", Arial, sans-serif; color: var(--blue); cursor: pointer; }
+  .all-orders:hover { color: var(--orange); }
+  .all-orders svg.icon { width: 16px; height: 16px; stroke-width: 2; transition: transform 200ms ease-out; }
+  .all-orders[aria-expanded="true"] svg.icon { transform: rotate(90deg); }
+  body[data-state="new"] .all-orders { display: none; }
+  .balances { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 14px; }
+  .balance {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 16px 18px 15px;
+    background: #fff; border: 1px solid transparent; border-radius: 10px; cursor: pointer; text-align: left; font-family: inherit; color: var(--ink);
+    box-shadow: 0 4px 18px rgba(24, 50, 97, 0.07), 0 1px 2px rgba(24, 50, 97, 0.06);
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .balance:hover { border-color: #b9c9df; box-shadow: 0 6px 22px rgba(24, 50, 97, 0.11), 0 1px 2px rgba(24, 50, 97, 0.06); }
+  .balance[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 6px 22px rgba(24, 50, 97, 0.11); }
+  .balance__label { display: flex; align-items: center; color: var(--muted); font-size: 13px; font-weight: 500; }
+  .balance__sum { color: var(--navy); font-size: 24px; font-weight: 600; line-height: 1.3; }
+  .balance__meta { color: var(--muted); font-size: 12.5px; }
+  /* Available is a card: the balance opens its orders, the payout request sits under it */
+  .balance-card {
+    display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1px solid transparent; border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(24, 50, 97, 0.07), 0 1px 2px rgba(24, 50, 97, 0.06);
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .balance-card > .balance { flex: 1 0 auto; width: 100%; background: none; border: 0; box-shadow: none; }
+  .balance-card > .balance:hover { border: 0; box-shadow: none; }
+  .balance-card:has(> .balance:hover) { border-color: #b9c9df; box-shadow: 0 6px 22px rgba(24, 50, 97, 0.11), 0 1px 2px rgba(24, 50, 97, 0.06); }
+  .balance-card:has(> .balance[aria-pressed="true"]) { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 6px 22px rgba(24, 50, 97, 0.11); }
+  .balance-card > .balance[aria-pressed="true"] { border: 0; box-shadow: none; }
+  .payout-cta { display: block; padding: 0 18px 16px; }
+  body[data-state="new"] .payout-cta { display: none; }
+  .btn-request {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px; border: 0; border-radius: 6px;
+    background: var(--orange); color: #fff; font: 600 13.5px "Poppins", Arial, sans-serif; white-space: nowrap; cursor: pointer;
+    transition: background-color 160ms ease-out;
+  }
+  .btn-request:hover { background: var(--orange-hover); }
+  .btn-request:active { transform: translateY(1px); }
+  .btn-request svg.icon { width: 16px; height: 16px; stroke-width: 2; }
+  .payout-cta .btn-request { width: 100%; }
+  /* Below the minimum the button stays in place, greyed out, and explains itself on hover, focus or tap */
+  .btn-request[aria-disabled="true"], .btn-request[aria-disabled="true"]:hover { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  .btn-request[aria-disabled="true"]:active { transform: none; }
+  .req { position: relative; display: block; }
+  .req__tip {
+    position: absolute; left: 50%; top: calc(100% + 10px); z-index: 20; width: max-content; max-width: 250px; padding: 9px 12px; border-radius: 6px;
+    background: var(--navy); color: #fff; font: 500 12.5px/1.5 "Poppins", Arial, sans-serif; text-align: center;
+    box-shadow: 0 6px 18px rgba(24, 50, 97, 0.22);
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -4px);
+    transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
+  }
+  /* A transparent strip over the gap, so the pointer can move from the button onto the tooltip */
+  .req__tip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; }
+  /* The arrow belongs to the button, so it stays under the button's middle wherever the tooltip is aligned */
+  .req::after {
+    content: ""; position: absolute; left: 50%; top: calc(100% - 2px); z-index: 21; margin-left: -6px; border: 6px solid transparent; border-bottom-color: var(--navy);
+    opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 140ms ease-out, transform 140ms ease-out, visibility 0s linear 140ms;
+  }
+  /* Open on hover (button or tooltip), keyboard focus or tap; Escape closes it until the pointer leaves or focus moves */
+  .req:not(.is-dismissed):has(> [aria-disabled="true"]):hover .req__tip,
+  .req:not(.is-dismissed):has(> [aria-disabled="true"]:focus-visible) .req__tip,
+  .req.is-tip:not(.is-dismissed) .req__tip {
+    opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); transition-delay: 0s;
+  }
+  .req:not(.is-dismissed):has(> [aria-disabled="true"]):hover::after,
+  .req:not(.is-dismissed):has(> [aria-disabled="true"]:focus-visible)::after,
+  .req.is-tip:not(.is-dismissed)::after {
+    opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
+  }
+  .payout-requested { display: none; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border-radius: 6px; background: var(--hold-bg); color: var(--blue); font-size: 13px; font-weight: 500; }
+  .payout-requested svg.icon { width: 16px; height: 16px; }
+  body[data-payout="requested"] .payout-cta .req { display: none; }
+  body[data-payout="requested"] .payout-requested { display: flex; }
+  .balance__more { position: absolute; top: 15px; right: 14px; width: 16px; height: 16px; color: #9fb2cc; transition: transform 200ms ease-out, color 160ms ease-out; }
+  .balance:hover .balance__more { color: var(--blue); }
+  .balance[aria-pressed="true"] .balance__more { color: var(--blue); transform: rotate(180deg); }
+  .orders-empty { display: none; padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+  .orders-empty strong { display: block; color: var(--navy); font-size: 14.5px; font-weight: 600; }
+  body[data-state="new"] .orders-empty:not([hidden]) { display: block; }
+  .orders { margin-top: 18px; }
+  .orders[hidden] { display: none; }
+  .orders__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px 18px; border-bottom: 1px solid var(--line); }
+  .orders__title { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; margin: 0; color: var(--navy); font-size: 15.5px; font-weight: 600; }
+  .orders__count { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .orders__close { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; background: none; border: 0; border-radius: 6px; font: 500 13px "Poppins", Arial, sans-serif; color: var(--muted); cursor: pointer; }
+  .orders__close:hover { background: var(--surface); color: var(--navy); }
+  .orders__close svg.icon { width: 15px; height: 15px; stroke-width: 2; }
+  .none-row td { color: var(--muted); text-align: center; padding: 32px 16px; }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px 14px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .pager[hidden] { display: none; }
+  .pager__pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .pager button { min-width: 34px; height: 34px; padding: 0 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; font: 500 13px "Poppins", Arial, sans-serif; color: var(--blue); cursor: pointer; }
+  .pager button:hover:not(:disabled) { border-color: #b9c9df; color: var(--navy); }
+  .pager button[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .pager button:disabled { color: #a9b5c6; cursor: default; }
+  .pager__gap { padding: 0 4px; }
+
+  /* Orders behind a "More details" button: the balances are a plain summary */
+  .more-details { display: none; align-items: center; gap: 6px; height: 40px; padding: 0 16px; background: #fff; border: 1px solid var(--field); border-radius: 6px; font: 500 14px "Poppins", Arial, sans-serif; color: var(--blue); cursor: pointer; }
+  .more-details:hover { border-color: var(--blue); color: var(--navy); }
+  .more-details svg.icon { width: 16px; height: 16px; stroke-width: 2; transition: transform 200ms ease-out; }
+  .more-details[aria-expanded="true"] svg.icon { transform: rotate(180deg); }
+  body[data-orders="button"] .more-details { display: inline-flex; }
+  body[data-orders="button"][data-state="new"] .more-details { display: none; }
+  body[data-orders="button"] .all-orders { display: none; }
+  body[data-orders="button"] .balance { cursor: default; pointer-events: none; }
+  body[data-orders="button"] .balance__more { display: none; }
+  .orders__filters { display: none; gap: 6px; flex-wrap: wrap; padding: 12px 16px 12px 18px; border-bottom: 1px solid var(--line); }
+  body[data-orders="button"] .orders__filters { display: flex; }
+  .orders__filters button { height: 32px; padding: 0 12px; background: #fff; border: 1px solid var(--line); border-radius: 999px; font: 500 13px "Poppins", Arial, sans-serif; color: var(--muted); cursor: pointer; }
+  .orders__filters button:hover { border-color: #b9c9df; color: var(--navy); }
+  .orders__filters button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .pager__step { display: inline-flex; align-items: center; gap: 4px; }
+  .pager__step svg.icon { display: none; width: 16px; height: 16px; stroke-width: 2; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+  .dot-hold { background: var(--blue); }
+  .dot-avail { background: var(--avail-bar); }
+  .dot-paid { background: #7b8698; }
+  .dot-refund { background: #c62828; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th { padding: 14px 16px 10px; color: var(--muted); font-size: 12.5px; font-weight: 500; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  tbody td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #fafcff; }
+  th.r, td.r { text-align: right; }
+  td .product { color: var(--navy); font-weight: 500; white-space: nowrap; }
+  td .plan { display: block; color: var(--muted); font-size: 12.5px; }
+  .section--earnings td:first-child, .section--earnings td:last-child { white-space: nowrap; }
+  .col-customer { display: none; }
+  body[data-email="masked"] .col-customer { display: table-cell; }
+  body[data-email="masked"] .section--earnings th, body[data-email="masked"] .section--earnings td { padding-left: 12px; padding-right: 12px; }
+  .strike { color: var(--muted); text-decoration: line-through; margin-right: 6px; font-size: 12.5px; }
+  .status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .st-hold { background: var(--hold-bg); color: var(--blue); }
+  .st-avail { background: var(--avail-bg); color: var(--avail-ink); }
+  .st-paid { background: var(--paid-bg); color: var(--paid-ink); }
+  .st-refund { background: var(--refund-bg); color: var(--refund-ink); }
+
+  /* States: below the $100 minimum hides one available order; a new affiliate has no orders or payouts */
+  body[data-state="below"] [data-hide-below] { display: none; }
+  body[data-state="new"] tr[data-status],
+  body[data-state="new"] .payout-row,
+  body[data-state="new"] .next-payout { display: none; }
+  body:not([data-state="new"]) .empty-row { display: none !important; }
+  .section--earnings tbody tr[hidden] { display: none !important; }
+  body[data-state="new"] .empty-row { display: table-row; }
+  .empty-row td { color: var(--muted); text-align: center; padding: 36px 16px; line-height: 1.6; }
+  .empty-row strong { display: block; color: var(--navy); font-size: 14.5px; font-weight: 600; }
+  /* The payout panel follows the available balance: ready to request, below the minimum, or already requested */
+  .when-below, .when-requested { display: none; }
+  body[data-payout="below"] .when-below, body[data-payout="requested"] .when-requested { display: inline; }
+  body[data-payout="below"] .when-reached, body[data-payout="requested"] .when-reached { display: none; }
+
+  /* Payouts */
+  .next-payout { display: flex; align-items: center; gap: 10px 14px; padding: 14px 18px; margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--ink); }
+  .next-payout__text { flex: 1 1 auto; min-width: 0; }
+  .next-payout svg.icon { color: var(--avail-ink); }
+  .next-payout svg.icon-wait { display: none; color: var(--blue); }
+  body[data-payout="below"] .next-payout .icon-done, body[data-payout="requested"] .next-payout .icon-done { display: none; }
+  body[data-payout="below"] .next-payout .icon-wait, body[data-payout="requested"] .next-payout .icon-wait { display: block; }
+  .next-payout b { color: var(--navy); }
+  .next-payout .req { flex: none; }
+  .next-payout .req__tip { left: auto; right: 0; transform: translateY(-4px); }
+  .next-payout .req:not(.is-dismissed):has(> [aria-disabled="true"]):hover .req__tip,
+  .next-payout .req:not(.is-dismissed):has(> [aria-disabled="true"]:focus-visible) .req__tip,
+  .next-payout .req.is-tip:not(.is-dismissed) .req__tip { transform: none; }
+  .next-payout .btn-request { height: 42px; padding: 0 20px; font-size: 14px; }
+  body[data-payout="requested"] .next-payout .req { display: none; }
+  .payout-start { display: none; margin: -6px 0 16px; color: var(--muted); font-size: 13.5px; }
+  body[data-state="new"] .payout-start { display: block; }
+
+  /* Settings */
+  .form-panel { padding: 26px 28px 28px; max-width: 620px; }
+  .form-panel h2 { margin: 0 0 16px; color: var(--navy); font-size: 17px; font-weight: 600; }
+  label { display: block; margin: 0 0 6px; color: var(--navy); font-size: 13px; font-weight: 500; }
+  .field-input { width: 100%; height: 42px; padding: 0 12px; font: 400 14px "Poppins", Arial, sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--field); border-radius: 6px; }
+  .field-input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+  .hint { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .btn-primary { margin-top: 18px; height: 44px; padding: 0 22px; border: 0; border-radius: 6px; background: var(--orange); color: #fff; font: 600 14.5px "Poppins", Arial, sans-serif; cursor: pointer; }
+  .btn-primary:hover { background: var(--orange-hover); }
+
+  /* Terms: the program rules on one reading panel; numbers let a rule be referred to */
+  .terms { padding: 26px 32px 28px; }
+  .terms__list { list-style: none; margin: 0; padding: 0; counter-reset: term; }
+  .terms__item { counter-increment: term; padding: 20px 0; border-top: 1px solid var(--line); }
+  .terms__item:first-child { padding-top: 0; border-top: 0; }
+  .terms__item h2 { display: flex; gap: 10px; margin: 0; color: var(--navy); font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .terms__item h2::before { content: counter(term) "."; min-width: 18px; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .terms__item p { margin: 8px 0 0 28px; color: var(--ink); font-size: 14px; line-height: 1.65; max-width: 68ch; }
+  .terms__rates { margin: 14px 0 0 28px; padding: 0; max-width: 640px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .terms__rates thead th { padding: 10px 16px 8px; }
+  .terms__rates tbody td { padding: 11px 16px; }
+  .terms__rates tbody tr:last-child td { border-bottom: 0; }
+  .terms__rates tbody tr:not(.rates__group):hover td { background: none; }
+  .terms__foot { margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+  /* ---------- Footers (same as the login pages) ---------- */
+  .footer-hesi { background: var(--navy-deep); color: #fff; }
+  .footer-hesi__inner { max-width: 1140px; margin: 0 auto; padding: 40px 40px 34px; }
+  .footer-hesi__row { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+  .footer-hesi__seal img { display: block; width: 133px; height: auto; }
+  .footer-hesi__menu { display: flex; gap: 64px; }
+  .footer-hesi__menu div { display: grid; gap: 10px; }
+  .footer-hesi__menu a { color: #fff; font-size: 12px; text-decoration: none; }
+  .footer-hesi__menu a:hover { color: var(--orange); }
+  .footer-hesi__social { display: flex; gap: 14px; }
+  .footer-hesi__social img { display: block; width: 26px; height: 26px; }
+  .footer-hesi__legal { margin: 30px 0 0; padding: 22px 0 0; border-top: 1px solid rgba(126, 154, 193, 0.25); }
+  .footer-hesi__copy { font-size: 12.6px; }
+  .footer-hesi__note { margin: 10px 0 0; color: var(--footer-note); font-size: 11.7px; line-height: 1.6; }
+  .footer-light { background: #fff; color: var(--navy); border-top: 1px solid var(--line); }
+  .footer-light__inner { max-width: 1140px; margin: 0 auto; padding: 32px 40px 28px; }
+  .footer-light__row { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+  .footer-light__seal img { display: block; height: 44px; width: auto; }
+  .footer-light__links { display: flex; gap: 26px; font-size: 12.8px; }
+  .footer-light__links a, .footer-light__mail { color: var(--navy); text-decoration: none; }
+  .footer-light__links a:hover, .footer-light__mail:hover { color: var(--orange); }
+  .footer-light__mail { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+  .footer-light__mail img { width: 18px; height: auto; }
+  .footer-light__bottom { margin: 22px 0 0; text-align: center; font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1080px) {
+    .link-row { grid-template-columns: 1fr 64px 96px 76px; }
+    .link-row .copy { grid-column: 1 / -1; grid-row: 2; }
+    .link-head span:nth-child(2) { display: none; }
+    .section--earnings th, .section--earnings td { padding-left: 12px; padding-right: 12px; }
+  }
+
+  /* ---------- Below the dashboard's full width: the side menu becomes a bar above the content ---------- */
+  @media (min-width: 768px) and (max-width: 1180px) {
+    .dash { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .side { position: static; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; }
+    .side .nav { display: flex; gap: 4px; }
+    .side .nav a { width: auto; }
+    .side .nav svg.icon { display: none; }
+    .who { order: 1; display: flex; align-items: center; gap: 12px; margin: 0 0 0 auto; padding: 0; border-bottom: 0; }
+    .who strong { font-size: 13px; }
+    .who span { display: none; }
+    .side .who__logout { display: inline-flex; width: auto; margin: 0; padding: 10px 12px; border: 0; border-radius: 10px; color: var(--muted); }
+    .side > .logout { display: none; }
+  }
+
+  /* Narrow tablet: the balances go two by two */
+  @media (max-width: 920px) {
+    .balances { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* ---------- Narrow tablet and phone: ledger rows become cards ---------- */
+  @media (max-width: 920px) {
+    .section--earnings tbody tr.empty-row td { padding: 28px 20px; white-space: normal; }
+
+    .section--earnings thead { display: none; }
+    .section--earnings table, .section--earnings tbody { display: block; width: 100%; }
+    .section--earnings tbody tr {
+      display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+      grid-template-areas: "product commission" "date status" "avail amount" "customer customer";
+    }
+    .section--earnings tbody tr:last-child { border-bottom: 0; }
+    .section--earnings tbody td, body[data-email="masked"] .section--earnings tbody td { display: block; padding: 0; border: 0; white-space: normal; font-size: 13px; }
+    .section--earnings tbody tr:hover td { background: none; }
+    .section--earnings tbody td:nth-child(1) { grid-area: date; color: var(--muted); }
+    .section--earnings tbody td:nth-child(2) { grid-area: product; }
+    .section--earnings tbody td:nth-child(3) { grid-area: customer; color: var(--muted); }
+    .section--earnings tbody td:nth-child(4) { grid-area: amount; text-align: right; color: var(--muted); }
+    .section--earnings tbody td:nth-child(5) { grid-area: commission; text-align: right; font-size: 14.5px; font-weight: 600; color: var(--navy); }
+    .section--earnings tbody td:nth-child(6) { grid-area: status; justify-self: end; }
+    .section--earnings tbody td:nth-child(7) { grid-area: avail; color: var(--muted); }
+    .section--earnings tbody td:nth-child(4)::before { content: "Order "; }
+    .section--earnings tbody td:nth-child(7)::before { content: "Available on "; }
+    .section--earnings tbody td.col-customer { display: none; }
+    body[data-email="masked"] .section--earnings tbody td.col-customer { display: block; }
+    .section--earnings td .plan { display: inline; margin-left: 6px; }
+    .section--earnings .status { padding: 2px 8px; font-size: 12px; }
+    body[data-state="new"] .section--earnings .empty-row { display: block; }
+    .section--earnings .empty-row td { display: block; text-align: center; }
+    .section--earnings tbody tr.none-row { display: block; }
+    .section--earnings tbody tr.none-row td { padding: 28px 20px; text-align: center; }
+  }
+
+  /* ---------- Phone ---------- */
+  @media (max-width: 767px) {
+    .mock-bar { padding: 10px 14px; }
+    .mock-group, .mock-seg { flex-wrap: wrap; }
+    .site-header__inner { height: 64px; padding: 0 16px; }
+    .site-header__logo img { width: 124px; }
+    .site-header__logo--ybg img { width: 104px; }
+    .site-header__menu { display: none; }
+    .dash, body[data-menu="top"] .dash { grid-template-columns: minmax(0, 1fr); padding: 20px 14px 48px; gap: 16px; }
+
+    .side { position: static; padding: 12px 8px 8px; }
+    .who { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 6px 10px; margin-bottom: 6px; }
+    .who span { display: none; }
+    .side .who__logout { display: inline-flex; width: auto; padding: 4px 8px; margin: 0; border: 0; border-radius: 6px; font-size: 13.5px; }
+    .side .nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+    .side .nav a { padding: 9px 10px; font-size: 13.5px; }
+    .side .nav svg.icon { display: none; }
+    .side > .logout { display: none; }
+    .topbar { flex-wrap: wrap; padding: 8px; }
+    .topbar .nav { width: 100%; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }
+    .topbar .nav a { padding: 9px 10px; font-size: 13.5px; }
+    .topbar .who-inline { margin-left: 0; width: 100%; justify-content: space-between; padding: 6px 6px 2px; border-top: 1px solid var(--line); }
+
+    .page-title { font-size: 22px; }
+    .link-head { display: none; }
+    .link-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; padding: 16px; }
+    .link-row .link-name { grid-column: 1 / -1; }
+    .link-row .copy { grid-column: 1 / -1; grid-row: auto; }
+    .link-row .count { text-align: left; font-size: 14px; }
+    .count small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+
+    .stats { gap: 6px 18px; }
+    .balances { gap: 10px; }
+    .balance { padding: 13px 14px 12px; }
+    .balance__sum { font-size: 19px; }
+    .balance__meta { font-size: 12px; }
+    .balance__more { top: 13px; right: 10px; }
+    .orders__head { padding: 12px 12px 10px 16px; }
+    .pager { padding: 12px 16px; }
+    .pager__range { width: 100%; }
+    .pager__pages { gap: 3px; }
+    .pager button { min-width: 32px; height: 34px; padding: 0 6px; }
+    .pager__step span { display: none; }
+    .pager__step svg.icon { display: block; }
+    thead { display: none; }
+    table, tbody { display: block; width: 100%; }
+
+    .rates__title { padding: 16px 16px 2px; font-size: 16px; }
+    .rates__lead { padding: 4px 16px 4px; }
+    .rates tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "plan plan" "full instal"; gap: 6px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .rates tbody tr:last-child { border-bottom: 0; }
+    .rates tbody td, .terms__rates tbody td { display: block; padding: 0; border: 0; text-align: left; }
+    .rates tbody td:nth-child(1) { grid-area: plan; }
+    .rates tbody td:nth-child(2) { grid-area: full; }
+    .rates tbody td:nth-child(3) { grid-area: instal; }
+    .rates__earn::before { content: attr(data-label); display: block; margin-bottom: 1px; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .next-payout { flex-wrap: wrap; align-items: flex-start; }
+    .next-payout svg.icon { margin-top: 3px; }
+    .next-payout__text { flex-basis: calc(100% - 32px); }
+    .next-payout .req, .next-payout .btn-request { width: 100%; }
+    .payout-cta .req__tip { width: 100%; max-width: none; }
+    .next-payout .req__tip { left: 50%; right: auto; transform: translate(-50%, -4px); }
+    .next-payout .req:not(.is-dismissed):has(> [aria-disabled="true"]):hover .req__tip,
+    .next-payout .req:not(.is-dismissed):has(> [aria-disabled="true"]:focus-visible) .req__tip,
+    .next-payout .req.is-tip:not(.is-dismissed) .req__tip { transform: translate(-50%, 0); }
+
+
+    .section--payouts tr { display: block; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .section--payouts tr:last-child { border-bottom: 0; }
+    .section--payouts td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right; }
+    .section--payouts td::before { content: attr(data-label); color: var(--muted); font-size: 12.5px; text-align: left; }
+    body[data-state="new"] .empty-row { display: block; }
+    .empty-row td, .section--payouts .empty-row td { display: block; text-align: center; padding: 28px 16px; }
+    .empty-row td::before { content: none !important; }
+
+    .form-panel { padding: 20px 18px 22px; }
+    .terms { padding: 20px 18px 22px; }
+    .terms__item p, .terms__rates { margin-left: 0; }
+    .footer-hesi__inner, .footer-light__inner { padding: 30px 20px 26px; }
+    .footer-hesi__row, .footer-light__row { flex-direction: column; text-align: center; gap: 22px; }
+    .footer-hesi__menu { gap: 28px; }
+    .footer-light__links { flex-direction: column; gap: 10px; }
+  }
+  @media (max-width: 767px) {
+    .site-header__logo.program-logo img { width: 86px; }
+    .program-logo__rule { height: 36px; }
+    .program-logo__words { font-size: 12.5px; }
+  }
+  /* Five menu items fit one row on a 390px phone */
+  @media (max-width: 420px) {
+    .side .nav a, .topbar .nav a { padding-left: 7px; padding-right: 7px; }
+  }
+</style>
+<style>
+  .mock-version { color: #c7d2e1; text-decoration: none; white-space: nowrap; }
+  .mock-version:hover { color: #ffffff; }
+  .mock-version-name { color: #ffffff; font-weight: 600; white-space: nowrap; margin-right: 8px; }
+  @media (max-width: 767px) { .mock-version-name { white-space: normal; } }
+</style>
+</head>
+<body data-variant="links" data-orders="balance" data-section="links" data-chrome="program" data-menu="side" data-email="hidden" data-state="active" data-bare="0">
+
+<div class="mock-bar" role="toolbar" aria-label="Mockup options">
+  <a class="mock-version" href="/affiliate">&larr; Affiliate program</a><span class="mock-version-name">Affiliate dashboard &middot; Version 1 &middot; Commissions in Links</span>
+  <div class="mock-group"><span>State</span>
+    <div class="mock-seg" data-key="state">
+      <button data-value="below">Below $100</button>
+      <button data-value="active">$100 or more</button>
+    </div>
+  </div>
+  <div class="mock-sample">Sample data</div>
+</div>
+
+<header class="site-header chrome chrome--program">
+  <div class="site-header__inner">
+    <a class="site-header__logo program-logo" href="#" aria-label="YourBestGrade Affiliate Program">
+      <img src="assets/colored-single.png" alt="">
+      <span class="program-logo__rule" aria-hidden="true"></span>
+      <span class="program-logo__words" aria-hidden="true"><span>Affiliate</span><span>Program</span></span>
+    </a>
+  </div>
+</header>
+<header class="site-header chrome chrome--hesi">
+  <div class="site-header__inner">
+    <a class="site-header__logo" href="#"><img src="assets/header__logo.png" alt="HESI Exam Study"></a>
+    <nav class="site-header__menu" aria-label="Main"><a href="#">PRICING</a><a href="#">FAQ</a><a href="#">ABOUT US</a></nav>
+  </div>
+</header>
+<header class="site-header chrome chrome--schools">
+  <div class="site-header__inner">
+    <a class="site-header__logo" href="#"><img src="assets/header__logo.png" alt="HESI Exam Study"></a>
+  </div>
+</header>
+<header class="site-header chrome chrome--ybg">
+  <div class="site-header__inner">
+    <a class="site-header__logo site-header__logo--ybg" href="#"><img src="assets/colored-single.png" alt="YourBestGrade"></a>
+  </div>
+</header>
+
+<div class="dash">
+  <aside class="panel side" aria-label="Affiliate menu">
+    <div class="who"><strong>Jordan Lee</strong><span>jordan.lee@example.com</span><button class="logout who__logout" type="button">Log out</button></div>
+    <ul class="nav">
+      <li><a href="#" data-go="links"><svg class="icon" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Links</a></li>
+      <li><a href="#" data-go="commissions"><svg class="icon" viewBox="0 0 24 24"><path d="M20.6 12.2 12 20.8a2 2 0 0 1-2.8 0l-6.1-6.1A2 2 0 0 1 2.5 13V4.5a2 2 0 0 1 2-2H13a2 2 0 0 1 1.4.6l6.2 6.2a2 2 0 0 1 0 2.9Z"/><circle cx="7.6" cy="7.6" r="1.4"/></svg>Commissions</a></li>
+      <li><a href="#" data-go="earnings"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>Earnings</a></li>
+      <li><a href="#" data-go="payouts"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>Payouts</a></li>
+      <li><a href="#" data-go="settings"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a></li>
+      <li><a href="#" data-go="terms"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>Terms</a></li>
+    </ul>
+    <button class="logout" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log out</button>
+  </aside>
+
+  <main>
+    <nav class="panel topbar" aria-label="Affiliate menu">
+      <ul class="nav">
+        <li><a href="#" data-go="links">Links</a></li>
+        <li><a href="#" data-go="commissions">Commissions</a></li>
+        <li><a href="#" data-go="earnings">Earnings</a></li>
+        <li><a href="#" data-go="payouts">Payouts</a></li>
+        <li><a href="#" data-go="settings">Settings</a></li>
+        <li><a href="#" data-go="terms">Terms</a></li>
+      </ul>
+      <div class="who-inline"><strong>Jordan Lee</strong><button class="logout" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log out</button></div>
+    </nav>
+
+    <!-- Links -->
+    <section class="section section--links">
+      <h1 class="page-title">Links</h1>
+      <p class="page-lead">Share these links. A purchase counts for you if the buyer clicked your link within the last 30 days, and your link was the last one they clicked.</p>
+      <div class="stats stats--links">
+        <span>Revenue<b class="num" data-stat="revenue" data-below="$3,127.00" data-new="$0.00">$3,324.00</b></span>
+        <span>Clicks<b class="num" data-stat="clicks" data-new="0">960</b></span>
+        <span>Earnings per click<b class="num" data-stat="epc" data-below="$0.25" data-new="$0.00">$0.27</b></span>
+      </div>
+      <div class="panel links">
+        <div class="link-row link-head"><span>Link</span><span>Your link</span><span>Clicks</span><span>Unique visitors</span><span>Purchases</span></div>
+        <div class="link-row" data-link="home">
+          <div class="link-name"><strong>YourBestGrade</strong><span>yourbestgrade.com</span></div>
+          <div class="copy"><span class="link-url">https://www.yourbestgrade.com/<wbr>?aff=Jx7Kq2MvR9tLp4Wn</span><button type="button"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div>
+          <div class="count num" data-count="clicks" data-new="0">318<small>clicks</small></div>
+          <div class="count num" data-count="unique" data-new="0">254<small>unique visitors</small></div>
+          <div class="count num" data-count="purchases" data-below="6" data-new="0">7<small>purchases</small></div>
+        </div>
+        <div class="link-row" data-link="hesi">
+          <div class="link-name"><strong>HESI Exam Study</strong><span>yourbestgrade.com/<wbr>hesi</span></div>
+          <div class="copy"><span class="link-url">https://www.yourbestgrade.com/<wbr>hesi<wbr>?aff=Jx7Kq2MvR9tLp4Wn</span><button type="button"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div>
+          <div class="count num" data-count="clicks" data-new="0">214<small>clicks</small></div>
+          <div class="count num" data-count="unique" data-new="0">176<small>unique visitors</small></div>
+          <div class="count num" data-count="purchases" data-new="0">6<small>purchases</small></div>
+        </div>
+        <div class="link-row" data-link="start">
+          <div class="link-name"><strong>HESI Exam Study start page</strong><span>yourbestgrade.com/<wbr>hesi/<wbr>start</span></div>
+          <div class="copy"><span class="link-url">https://www.yourbestgrade.com/<wbr>hesi/<wbr>start<wbr>?aff=Jx7Kq2MvR9tLp4Wn</span><button type="button"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div>
+          <div class="count num" data-count="clicks" data-new="0">262<small>clicks</small></div>
+          <div class="count num" data-count="unique" data-new="0">205<small>unique visitors</small></div>
+          <div class="count num" data-count="purchases" data-new="0">6<small>purchases</small></div>
+        </div>
+        <div class="link-row" data-link="pricing">
+          <div class="link-name"><strong>HESI Exam Study pricing</strong><span>yourbestgrade.com/<wbr>hesi/<wbr>pricing</span></div>
+          <div class="copy"><span class="link-url">https://www.yourbestgrade.com/<wbr>hesi/<wbr>pricing<wbr>?aff=Jx7Kq2MvR9tLp4Wn</span><button type="button"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>Copy</span></button></div>
+          <div class="count num" data-count="clicks" data-new="0">166<small>clicks</small></div>
+          <div class="count num" data-count="unique" data-new="0">131<small>unique visitors</small></div>
+          <div class="count num" data-count="purchases" data-new="0">4<small>purchases</small></div>
+        </div>
+      </div>
+      <section class="panel rates" aria-labelledby="rates-links">
+        <h2 class="rates__title" id="rates-links">What you earn</h2>
+        <p class="rates__lead">The commission is set when the purchase is made.</p>
+        <div class="rates__body"></div>
+      </section>
+    </section>
+
+    <!-- Commissions -->
+    <section class="section section--commissions">
+      <h1 class="page-title">Commissions</h1>
+      <p class="page-lead">What you earn on a purchase made through your links. The commission is set when the purchase is made.</p>
+      <div class="panel rates"><div class="rates__body"></div></div>
+      <p class="hold-note">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>A commission stays on hold for 30 days after the purchase, then it becomes available. Once your available commissions add up to $100, you can request a payout to your PayPal. If an order is refunded, its commission is cancelled.</span>
+      </p>
+    </section>
+
+    <!-- Earnings -->
+    <section class="section section--earnings">
+      <div class="page-head">
+        <h1 class="page-title">Earnings</h1>
+        <button class="all-orders" type="button" data-filter="all" aria-expanded="false" aria-controls="orders">View all orders<svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+
+      <div class="earnings">
+        <div class="balances" role="group" aria-label="Balances">
+          <button class="balance" type="button" data-filter="hold" aria-pressed="false" aria-controls="orders">
+            <svg class="icon balance__more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <span class="balance__label"><i class="dot dot-hold"></i>On hold</span>
+            <span class="balance__sum num" data-sum="hold">$47.00</span>
+            <span class="balance__meta" data-order-count="hold">5 orders</span>
+          </button>
+          <div class="balance-card">
+            <button class="balance" type="button" data-filter="avail" aria-pressed="false" aria-controls="orders">
+              <svg class="icon balance__more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              <span class="balance__label"><i class="dot dot-avail"></i>Available</span>
+              <span class="balance__sum num" data-sum="avail">$103.00</span>
+              <span class="balance__meta" data-order-count="avail">9 orders</span>
+            </button>
+            <div class="payout-cta">
+              <span class="req">
+                <button class="btn-request" type="button" data-request>Request payout</button>
+                <span class="req__tip" role="tooltip" id="req-tip-card">You can request a payout once your available balance reaches $100.</span>
+              </span>
+              <span class="payout-requested" role="status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Requested <span class="num" data-requested-short>Sep 15</span></span></span>
+            </div>
+          </div>
+          <button class="balance" type="button" data-filter="paid" aria-pressed="false" aria-controls="orders">
+            <svg class="icon balance__more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <span class="balance__label"><i class="dot dot-paid"></i>Paid out</span>
+            <span class="balance__sum num" data-sum="paid">$108.00</span>
+            <span class="balance__meta" data-order-count="paid">8 orders</span>
+          </button>
+          <button class="balance" type="button" data-filter="refund" aria-pressed="false" aria-controls="orders">
+            <svg class="icon balance__more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <span class="balance__label"><i class="dot dot-refund"></i>Refunded</span>
+            <span class="balance__sum num" data-sum="refund">$20.00</span>
+            <span class="balance__meta" data-order-count="refund">1 order</span>
+          </button>
+        </div>
+        <p class="hold-note">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>A commission stays on hold for 30 days after the purchase, then it becomes available. Once your available commissions add up to $100, you can request a payout to your PayPal. If an order is refunded, its commission is cancelled.</span>
+        </p>
+        <button class="more-details" type="button" data-filter="all" aria-expanded="false" aria-controls="orders">More details<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="panel orders-empty"><strong>No orders yet</strong>Purchases made through your links will show up here.</div>
+
+        <div class="panel ledger orders" id="orders" hidden>
+          <div class="orders__head">
+            <h2 class="orders__title"><span class="orders__name">All orders</span><span class="orders__count num">23 orders</span></h2>
+            <button class="orders__close" type="button"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Hide orders</button>
+          </div>
+          <div class="orders__filters" role="group" aria-label="Filter orders by status">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="hold" aria-pressed="false">On hold</button>
+            <button type="button" data-filter="avail" aria-pressed="false">Available</button>
+            <button type="button" data-filter="paid" aria-pressed="false">Paid out</button>
+            <button type="button" data-filter="refund" aria-pressed="false">Refunded</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Product</th>
+                <th class="col-customer">Customer</th>
+                <th class="r">Order amount</th>
+                <th class="r">Commission</th>
+                <th>Status</th>
+                <th>Available on</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="pager" hidden>
+            <span class="pager__range num"></span>
+            <div class="pager__pages"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Payouts -->
+    <section class="section section--payouts">
+      <h1 class="page-title">Payouts</h1>
+      <div class="panel next-payout">
+        <svg class="icon icon-done" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <svg class="icon icon-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="next-payout__text">
+          <span class="when-reached">Your available balance of <b class="num" data-sum="avail">$103.00</b> has reached the $100 minimum. Request a payout and we'll send it to your PayPal within a few days.</span>
+          <span class="when-below">Your available balance is <b class="num" data-sum="avail">$83.00</b>. You can request a payout once it reaches $100.</span>
+          <span class="when-requested">You requested a payout of <b class="num" data-requested-amount>$103.00</b> on <span class="num" data-requested-date>Sep 15, 2026</span>. We'll send it to your PayPal within a few days.</span>
+        </span>
+        <span class="req">
+          <button class="btn-request" type="button" data-request>Request payout</button>
+          <span class="req__tip" role="tooltip" id="req-tip-payouts">You can request a payout once your available balance reaches $100.</span>
+        </span>
+      </div>
+      <p class="payout-start">You can request a payout once your available balance reaches $100.</p>
+      <div class="panel ledger">
+        <table>
+          <thead>
+            <tr><th>Requested</th><th>Paid</th><th class="r">Amount</th><th class="r">Commissions</th><th>Status</th><th>PayPal account</th></tr>
+          </thead>
+          <tbody class="payouts-body">
+            <tr class="payout-row"><td data-label="Requested" class="num">Aug 19, 2026</td><td data-label="Paid" class="num">Aug 21, 2026</td><td data-label="Amount" class="r num">$108.00</td><td data-label="Commissions" class="r num">8</td><td data-label="Status"><span class="status st-paid">Paid</span></td><td data-label="PayPal account">jordan.lee@example.com</td></tr>
+            <tr class="empty-row"><td colspan="6"><strong>No payouts yet</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="section section--settings">
+      <h1 class="page-title">Settings</h1>
+      <form class="panel form-panel" novalidate>
+        <h2>Payouts</h2>
+        <label for="paypal">PayPal email for payouts</label>
+        <input class="field-input" id="paypal" type="email" value="jordan.lee@example.com" autocomplete="off" aria-describedby="paypal-hint">
+        <p class="hint" id="paypal-hint">We send your commissions to this PayPal account. A new email applies to the next payout.</p>
+        <button class="btn-primary" type="submit">Save changes</button>
+      </form>
+    </section>
+
+    <!-- Terms -->
+    <section class="section section--terms">
+      <h1 class="page-title">Program terms</h1>
+      <p class="page-lead">The main rules of the program. For the complete rules, read the <a href="https://www.beta.yourbestgrade.com/affiliate/terms_of_use" target="_blank" rel="noopener">Terms of Use</a>.</p>
+      <div class="panel terms">
+        <ol class="terms__list">
+          <li class="terms__item">
+            <h2>Commission</h2>
+            <p>You earn a fixed amount for each HESI Exam Study purchase made through your links.</p>
+            <div class="rates terms__rates"><div class="rates__body"></div></div>
+          </li>
+          <li class="terms__item">
+            <h2>What counts</h2>
+            <p>A purchase counts if the buyer clicked your link within the last 30 days and yours was the last affiliate link they clicked.</p>
+          </li>
+          <li class="terms__item">
+            <h2>Hold</h2>
+            <p>Each commission is on hold for 30 days after the purchase, then it becomes available.</p>
+          </li>
+          <li class="terms__item">
+            <h2>Payouts</h2>
+            <p>Once your available commissions add up to $100, you can request a payout in your dashboard. We send it to your PayPal within a few days.</p>
+          </li>
+          <li class="terms__item">
+            <h2>Refunds</h2>
+            <p>If an order is refunded, fully or in part, its commission is cancelled. If it was already paid out, it's deducted from your future payouts.</p>
+          </li>
+          <li class="terms__item">
+            <h2>Not allowed</h2>
+            <p>Don't spam your links, buy through your own link or generate fake clicks. If you break the rules, we may suspend or close your account.</p>
+          </li>
+        </ol>
+        <p class="terms__foot">Questions about the program? Email <a href="mailto:support@yourbestgrade.com">support@yourbestgrade.com</a>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer-hesi chrome chrome--program chrome--hesi chrome--schools">
+  <div class="footer-hesi__inner">
+    <div class="footer-hesi__row">
+      <a class="footer-hesi__seal" href="#"><img src="assets/footerlogo1.webp" alt="Norton Secured"></a>
+      <nav class="footer-hesi__menu" aria-label="Footer">
+        <div><a href="#">About</a><a href="#">FAQs</a></div>
+        <div><a href="#">Register</a><a href="#">Login</a></div>
+        <div><a href="#">Terms and Conditions</a><a href="#">Privacy Policy</a></div>
+      </nav>
+      <div class="footer-hesi__social">
+        <a href="#" aria-label="Facebook"><img src="assets/facebook.png" alt=""></a>
+        <a href="#" aria-label="Twitter"><img src="assets/twitter.png" alt=""></a>
+      </div>
+    </div>
+    <div class="footer-hesi__legal">
+      <div class="footer-hesi__copy">Copyright © 2026 Your Best Grade, Inc. All Rights Reserved.</div>
+      <p class="footer-hesi__note">
+        *We utilize surveys to measure the effectiveness of our program. Our latest results show that over 90% of customers who responded to our surveys and reported to have taken the HESI Exit since joining, passed their exam.<br>
+        **Please see the full terms and conditions of the success guarantee on our Pricing page.<br>
+        HESI is a registered trademark of Elsevier, Inc., creator and owner of the official HESI Examinations and Review Materials. Elsevier is not involved in the production of, and does not endorse, this website or its content.
+      </p>
+    </div>
+  </div>
+</footer>
+<footer class="footer-light chrome chrome--ybg">
+  <div class="footer-light__inner">
+    <div class="footer-light__row">
+      <a class="footer-light__seal" href="#"><img src="assets/norton-light.png" alt="Norton Secured"></a>
+      <nav class="footer-light__links" aria-label="Footer"><a href="#">Terms and Conditions</a><a href="#">Privacy Policy</a></nav>
+      <a class="footer-light__mail" href="mailto:support@yourbestgrade.com"><img src="assets/email-icon.png" alt="">support@yourbestgrade.com</a>
+    </div>
+    <div class="footer-light__bottom">
+      Copyright © 2026 Your Best Grade, Inc. All Rights Reserved.<br>
+      HESI is a registered trademark of Elsevier Inc. NCLEX is a registered trademark of the National Council of State Boards of Nursing, Inc.
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var KEYS = ['variant', 'orders', 'section', 'chrome', 'menu', 'email', 'state', 'filter', 'page', 'bare'];
+    var TITLES = { links: 'Links', commissions: 'Commissions', earnings: 'Earnings', payouts: 'Payouts', settings: 'Settings', terms: 'Terms' };
+    var FILTERS = { all: 'All orders', hold: 'On hold', avail: 'Available', paid: 'Paid out', refund: 'Refunded' };
+    var STATUS = { hold: ['st-hold', 'On hold'], avail: ['st-avail', 'Available'], paid: ['st-paid', 'Paid out'], refund: ['st-refund', 'Refunded'] };
+    var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var PAGE_SIZE = 20;
+    var HOLD_DAYS = 30;
+    var MINIMUM = 100;
+    var DAY = 86400000;
+    var TODAY = Date.UTC(2026, 8, 15);
+
+    function utc(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+    function round2(n) { return Math.round(n * 100) / 100; }
+    function group3(text) { return text.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function money(n) { return '$' + group3(n.toFixed(2)); }
+    function plural(n, word) { return group3(String(n)) + ' ' + word + (n === 1 ? '' : 's'); }
+    function fmtDate(t) { var d = new Date(t); return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); }
+    // Commission rates as they are set in the admin panel, Affiliates -> Products: a fixed amount, or "10%" of the price.
+    // plan, price paid in full, its rate, price on a payment plan, its rate
+    var RATES = [
+      ['30 Days', 97, 5, 107, 4],
+      ['90 Days', 117, 8, 127, 7],
+      ['180 Days', 137, 9, 147, 8],
+      ['12 Months Access', 147, 10, 157, 10],
+      ['36 Months Access', 197, 20, 207, 20]
+    ];
+    // A percentage is taken from the price, rounded half up, and never more than the price
+    function rateAmount(price, rate) { return typeof rate === 'number' ? rate : Math.min(price, Math.round(price * parseFloat(rate)) / 100); }
+    // The commission of an order depends on the plan and on how it was paid: in full or on a payment plan
+    var RATE_OF = {};
+    RATES.forEach(function (r) { RATE_OF[r[0]] = r; });
+
+    function order(t, plan, onPlan, email, status, hideBelow) {
+      var r = RATE_OF[plan];
+      var price = onPlan ? r[3] : r[1];
+      return { date: t, plan: plan, onPlan: !!onPlan, price: price, commission: rateAmount(price, onPlan ? r[4] : r[2]), email: email, status: status, hideBelow: !!hideBelow };
+    }
+
+    // Sample orders of the active affiliate; true marks a payment plan
+    var BASE = [
+      ['2026-09-12', '36 Months Access', false, 'm***@gmail.com', 'hold'],
+      ['2026-09-12', '12 Months Access', false, 'k***@yahoo.com', 'hold'],
+      ['2026-09-08', '30 Days', true, 'o***@gmail.com', 'hold'],
+      ['2026-09-03', '90 Days', false, 'd***@outlook.com', 'hold'],
+      ['2026-08-28', '30 Days', false, 'a***@gmail.com', 'hold'],
+      ['2026-08-14', '36 Months Access', false, 'w***@gmail.com', 'avail', true],
+      ['2026-08-11', '12 Months Access', false, 't***@gmail.com', 'avail'],
+      ['2026-08-09', '180 Days', false, 'f***@gmail.com', 'avail'],
+      ['2026-08-06', '12 Months Access', false, 's***@icloud.com', 'avail'],
+      ['2026-08-04', '90 Days', true, 'z***@yahoo.com', 'avail'],
+      ['2026-08-02', '36 Months Access', false, 'y***@yahoo.com', 'avail'],
+      ['2026-07-31', '90 Days', false, 'p***@gmail.com', 'avail'],
+      ['2026-07-30', '36 Months Access', false, 'r***@gmail.com', 'refund'],
+      ['2026-07-27', '12 Months Access', false, 'u***@outlook.com', 'avail'],
+      ['2026-07-24', '180 Days', false, 'h***@yahoo.com', 'avail'],
+      ['2026-07-19', '180 Days', false, 'b***@gmail.com', 'paid'],
+      ['2026-07-12', '12 Months Access', false, 'v***@outlook.com', 'paid'],
+      ['2026-07-02', '36 Months Access', false, 'j***@hotmail.com', 'paid'],
+      ['2026-07-02', '12 Months Access', false, 'l***@gmail.com', 'paid'],
+      ['2026-05-18', '36 Months Access', false, 'c***@yahoo.com', 'paid'],
+      ['2026-05-12', '36 Months Access', false, 'n***@gmail.com', 'paid'],
+      ['2026-05-08', '12 Months Access', false, 'g***@gmail.com', 'paid'],
+      ['2026-04-29', '180 Days', false, 'e***@icloud.com', 'paid']
+    ].map(function (r) { return order(utc(r[0]), r[1], r[2], r[3], r[4], r[5]); });
+    var BASE_PAYOUTS = [
+      { requested: utc('2026-08-19'), paid: utc('2026-08-21'), amount: 108, count: 8, status: 'paid' }
+    ];
+
+    // A busy affiliate: a year of orders; payouts were requested now and then, with irregular gaps, and paid a few days later
+    var MANY = (function () {
+      var seed = 20260915;
+      function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+      var PLANS = [['30 Days', 2], ['90 Days', 3], ['180 Days', 2], ['12 Months Access', 4], ['36 Months Access', 3]];
+      var DOMAINS = ['gmail.com', 'gmail.com', 'gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'hotmail.com'];
+      var LETTERS = 'abcdefghjklmnprstvw';
+      var orders = [];
+      for (var t = Date.UTC(2025, 9, 1); t < TODAY; t += DAY) {
+        var n = rand() < 0.35 ? 0 : (rand() < 0.62 ? 1 : 2);
+        for (var i = 0; i < n; i++) {
+          var w = rand() * 14, k = 0;
+          while (w >= PLANS[k][1]) { w -= PLANS[k][1]; k++; }
+          var onPlan = rand() < 0.25;
+          var email = LETTERS.charAt(Math.floor(rand() * LETTERS.length)) + '***@' + DOMAINS[Math.floor(rand() * DOMAINS.length)];
+          orders.push(order(t, PLANS[k][0], onPlan, email, rand() < 0.04 ? 'refund' : null));
+        }
+      }
+      var payouts = [];
+      for (var requestedOn = Date.UTC(2025, 10, 6); requestedOn <= TODAY; requestedOn += (24 + Math.floor(rand() * 40)) * DAY) {
+        var due = orders.filter(function (o) { return !o.status && o.date + HOLD_DAYS * DAY <= requestedOn; });
+        var sum = round2(due.reduce(function (a, o) { return a + o.commission; }, 0));
+        var paidOn = requestedOn + (2 + Math.floor(rand() * 3)) * DAY;
+        if (due.length && sum >= MINIMUM && paidOn <= TODAY) {
+          due.forEach(function (o) { o.status = 'paid'; });
+          payouts.unshift({ requested: requestedOn, paid: paidOn, amount: sum, count: due.length, status: 'paid' });
+        }
+      }
+      orders.forEach(function (o) { if (!o.status) o.status = o.date + HOLD_DAYS * DAY <= TODAY ? 'avail' : 'hold'; });
+      orders.reverse();
+      return { orders: orders, payouts: payouts };
+    })();
+
+    // A sent request keeps the data of the state it was sent from: the sample affiliate, or the busy one
+    function baseMode(mode) { return mode === 'requested' ? 'active' : (mode === 'many-requested' ? 'many' : mode); }
+    function ordersFor(mode) {
+      mode = baseMode(mode);
+      if (mode === 'new') return [];
+      if (mode === 'many') return MANY.orders;
+      if (mode === 'below') return BASE.filter(function (o) { return !o.hideBelow; });
+      return BASE;
+    }
+    // After a request, the available commissions stay Available until we pay them; the request shows up in Payouts
+    function requestFor(mode) {
+      if (mode !== 'requested' && mode !== 'many-requested') return null;
+      var avail = ordersFor(mode).filter(function (o) { return o.status === 'avail'; });
+      return { requested: TODAY, paid: null, amount: round2(avail.reduce(function (a, o) { return a + o.commission; }, 0)), count: avail.length, status: 'requested' };
+    }
+    function payoutsFor(mode) {
+      if (mode === 'new') return [];
+      var past = baseMode(mode) === 'many' ? MANY.payouts : BASE_PAYOUTS;
+      var request = requestFor(mode);
+      return request ? [request].concat(past) : past;
+    }
+    function totals(orders) {
+      var t = { hold: 0, avail: 0, paid: 0, refund: 0, count: { hold: 0, avail: 0, paid: 0, refund: 0 }, revenue: 0 };
+      orders.forEach(function (o) {
+        t[o.status] = round2(t[o.status] + o.commission);
+        t.count[o.status]++;
+        if (o.status !== 'refund') t.revenue += o.price;
+      });
+      return t;
+    }
+
+    // Links and totals of the busy affiliate, derived from its orders
+    (function () {
+      var t = totals(MANY.orders);
+      var buys = [0.33, 0.21, 0.27].map(function (share) { return Math.round(MANY.orders.length * share); });
+      buys.push(MANY.orders.length - buys[0] - buys[1] - buys[2]);
+      var perPurchase = [79, 72, 86, 57];
+      var clicksTotal = 0;
+      document.querySelectorAll('.link-row[data-link]').forEach(function (row, i) {
+        var clicks = buys[i] * perPurchase[i] + (i * 37) % 23;
+        clicksTotal += clicks;
+        row.querySelector('[data-count="clicks"]').dataset.many = group3(String(clicks));
+        row.querySelector('[data-count="unique"]').dataset.many = group3(String(Math.round(clicks * 0.79)));
+        row.querySelector('[data-count="purchases"]').dataset.many = group3(String(buys[i]));
+      });
+      document.querySelector('[data-stat="revenue"]').dataset.many = money(t.revenue);
+      document.querySelector('[data-stat="clicks"]').dataset.many = group3(String(clicksTotal));
+      document.querySelector('[data-stat="epc"]').dataset.many = money((t.hold + t.avail + t.paid) / clicksTotal);
+    })();
+
+    // The rates table, the same in Links, Commissions and Terms: what the affiliate earns when the plan is paid in full or on a payment plan
+    (function () {
+      function earn(label, price, rate) {
+        var share = typeof rate === 'string' ? rate + ' of a ' : '';
+        return '<td class="r num rates__earn" data-label="' + label + '">' + money(rateAmount(price, rate)) +
+          '<small>' + share + money(price).replace('.00', '') + ' purchase</small></td>';
+      }
+      var html = '<table><thead><tr><th>Plan</th><th class="r">Paid in full</th><th class="r">Payment plan</th></tr></thead><tbody>' +
+        RATES.map(function (r) {
+          return '<tr><td class="rates__plan">' + r[0] + '</td>' + earn('Paid in full', r[1], r[2]) + earn('Payment plan', r[3], r[4]) + '</tr>';
+        }).join('') + '</tbody></table>';
+      document.querySelectorAll('.rates__body').forEach(function (el) { el.innerHTML = html; });
+    })();
+
+    // Values that change with the mockup state keep their active text in data-active
+    var stateful = document.querySelectorAll('[data-below], [data-new], [data-many]');
+    stateful.forEach(function (el) { if (!el.hasAttribute('data-tr')) el.dataset.active = el.firstChild ? el.firstChild.textContent : el.textContent; });
+
+    function readHash() {
+      var state = {};
+      location.hash.replace(/^#/, '').split('&').forEach(function (pair) {
+        var parts = pair.split('=');
+        if (KEYS.indexOf(parts[0]) !== -1 && parts[1]) state[parts[0]] = decodeURIComponent(parts[1]);
+      });
+      return state;
+    }
+
+    function rowHtml(o) {
+      var refunded = o.status === 'refund';
+      return '<tr data-status="' + o.status + '">' +
+        '<td class="num">' + fmtDate(o.date) + '</td>' +
+        '<td><span class="product">HESI Exam Study</span><span class="plan">' + o.plan + (o.onPlan ? ' · Payment plan' : '') + '</span></td>' +
+        '<td class="col-customer">' + o.email + '</td>' +
+        '<td class="r num">' + money(o.price) + '</td>' +
+        '<td class="r num">' + (refunded ? '<span class="strike">' + money(o.commission) + '</span>$0.00' : money(o.commission)) + '</td>' +
+        '<td><span class="status ' + STATUS[o.status][0] + '">' + STATUS[o.status][1] + '</span></td>' +
+        (refunded ? '<td>—</td>' : '<td class="num">' + fmtDate(o.date + HOLD_DAYS * DAY) + '</td>') +
+        '</tr>';
+    }
+
+    function pageList(current, pages) {
+      var list = [];
+      for (var p = 1; p <= pages; p++) {
+        if (p === 1 || p === pages || Math.abs(p - current) <= 1) list.push(p);
+        else if (list[list.length - 1] !== '…') list.push('…');
+      }
+      return list;
+    }
+
+    function renderEarnings(mode, filter, page) {
+      var orders = ordersFor(mode);
+      var t = totals(orders);
+      document.querySelectorAll('[data-sum]').forEach(function (el) { el.textContent = money(t[el.dataset.sum]); });
+      document.querySelectorAll('[data-order-count]').forEach(function (el) { el.textContent = plural(t.count[el.dataset.orderCount], 'order'); });
+      // The payout request: offered from $100, replaced by its status once sent
+      var request = requestFor(mode);
+      body.dataset.payout = request ? 'requested' : (t.avail >= MINIMUM ? 'ready' : 'below');
+      document.querySelectorAll('[data-request]').forEach(function (btn) {
+        var tip = btn.parentElement.querySelector('.req__tip');
+        if (body.dataset.payout === 'below') { btn.setAttribute('aria-disabled', 'true'); btn.setAttribute('aria-describedby', tip.id); }
+        else { btn.removeAttribute('aria-disabled'); btn.removeAttribute('aria-describedby'); btn.parentElement.classList.remove('is-tip'); }
+      });
+      if (request) {
+        document.querySelector('[data-requested-amount]').textContent = money(request.amount);
+        document.querySelector('[data-requested-date]').textContent = fmtDate(request.requested);
+        document.querySelector('[data-requested-short]').textContent = MONTHS[new Date(request.requested).getUTCMonth()] + ' ' + new Date(request.requested).getUTCDate();
+      }
+
+      var open = Object.prototype.hasOwnProperty.call(FILTERS, filter);
+      var byButton = body.dataset.orders === 'button';
+      document.querySelectorAll('.balance').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(!byButton && open && b.dataset.filter === filter));
+        if (byButton) b.setAttribute('tabindex', '-1'); else b.removeAttribute('tabindex');
+      });
+      document.querySelector('.all-orders').setAttribute('aria-expanded', String(filter === 'all'));
+      document.querySelector('.more-details').setAttribute('aria-expanded', String(open));
+      document.querySelectorAll('.orders__filters button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.filter === filter)); });
+      var panel = document.getElementById('orders');
+      panel.hidden = !open;
+      document.querySelector('.orders-empty').hidden = open;
+      if (!open) return;
+
+      var rows = filter === 'all' ? orders : orders.filter(function (o) { return o.status === filter; });
+      var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      page = Math.min(Math.max(1, parseInt(page, 10) || 1), pages);
+      var from = (page - 1) * PAGE_SIZE;
+      var shown = rows.slice(from, from + PAGE_SIZE);
+      panel.querySelector('.orders__name').textContent = FILTERS[filter];
+      panel.querySelector('.orders__count').textContent = plural(rows.length, 'order');
+      var html = shown.map(rowHtml).join('');
+      if (!rows.length) {
+        html = mode === 'new'
+          ? '<tr class="empty-row"><td colspan="7"><strong>No orders yet</strong>Purchases made through your links will show up here.</td></tr>'
+          : '<tr class="none-row"><td colspan="7">No ' + FILTERS[filter].toLowerCase() + ' orders.</td></tr>';
+      }
+      panel.querySelector('tbody').innerHTML = html;
+
+      var pager = panel.querySelector('.pager');
+      pager.hidden = rows.length <= PAGE_SIZE;
+      if (pager.hidden) return;
+      pager.querySelector('.pager__range').textContent = (from + 1) + '–' + (from + shown.length) + ' of ' + plural(rows.length, 'order');
+      pager.querySelector('.pager__pages').innerHTML =
+        '<button class="pager__step" type="button" aria-label="Previous page" data-page="' + (page - 1) + '"' + (page === 1 ? ' disabled' : '') + '><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Previous</span></button>' +
+        pageList(page, pages).map(function (p) {
+          return p === '…' ? '<span class="pager__gap">…</span>'
+            : '<button type="button" data-page="' + p + '"' + (p === page ? ' aria-current="page"' : '') + '>' + p + '</button>';
+        }).join('') +
+        '<button class="pager__step" type="button" aria-label="Next page" data-page="' + (page + 1) + '"' + (page === pages ? ' disabled' : '') + '><span>Next</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+    }
+
+    function renderPayouts(mode) {
+      var tbody = document.querySelector('.payouts-body');
+      tbody.querySelectorAll('.payout-row').forEach(function (row) { row.remove(); });
+      var html = payoutsFor(mode).map(function (p) {
+        var status = p.status === 'requested' ? '<span class="status st-hold">Requested</span>' : '<span class="status st-paid">Paid</span>';
+        return '<tr class="payout-row"><td data-label="Requested" class="num">' + fmtDate(p.requested) + '</td><td data-label="Paid" class="num">' + (p.paid ? fmtDate(p.paid) : '—') + '</td><td data-label="Amount" class="r num">' + money(p.amount) + '</td><td data-label="Commissions" class="r num">' + p.count + '</td><td data-label="Status">' + status + '</td><td data-label="PayPal account">jordan.lee@example.com</td></tr>';
+      }).join('');
+      tbody.insertAdjacentHTML('afterbegin', html);
+    }
+
+    function apply() {
+      var state = readHash();
+      KEYS.forEach(function (key) { if (state[key] && key !== 'filter' && key !== 'page') body.dataset[key] = state[key]; });
+      if (body.dataset.variant === 'links' && body.dataset.section === 'commissions') body.dataset.section = 'links';
+      document.title = (TITLES[body.dataset.section] || 'Links') + ' | YourBestGrade Affiliate Dashboard';
+      document.querySelectorAll('.mock-seg').forEach(function (seg) {
+        seg.querySelectorAll('button').forEach(function (btn) {
+          var current = body.dataset[seg.dataset.key];
+          if (seg.dataset.key === 'state' && current === 'many-requested') current = 'many';
+          if (seg.dataset.key === 'state' && current === 'requested') current = 'active';
+          btn.setAttribute('aria-pressed', String(btn.dataset.value === current));
+        });
+      });
+      document.querySelectorAll('.nav a').forEach(function (link) {
+        if (link.dataset.go === body.dataset.section) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      var mode = body.dataset.state;
+      var dataMode = baseMode(mode);
+      stateful.forEach(function (el) {
+        var value = (dataMode === 'below' && el.dataset.below) || (dataMode === 'new' && el.dataset.new) || (dataMode === 'many' && el.dataset.many) || el.dataset.active;
+        if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.textContent = value; else el.textContent = value;
+      });
+      renderEarnings(mode, state.filter, state.page);
+      renderPayouts(mode);
+    }
+
+    function go(key, value) {
+      var state = readHash();
+      KEYS.forEach(function (k) { if (!state[k] && body.dataset[k] && k !== 'filter' && k !== 'page') state[k] = body.dataset[k]; });
+      state[key] = value;
+      if (key === 'filter' || key === 'state') delete state.page;
+      var hash = KEYS.filter(function (k) { return state[k]; }).map(function (k) { return k + '=' + state[k]; }).join('&');
+      history.replaceState(null, '', '#' + hash);
+      apply();
+    }
+
+    document.querySelectorAll('.mock-seg button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        go(btn.parentElement.dataset.key, btn.dataset.value);
+        // The two ways to reach the orders differ only in Earnings, so the switch opens that section with the orders closed
+        if (btn.parentElement.dataset.key === 'orders') { go('section', 'earnings'); go('filter', 'none'); }
+      });
+    });
+    document.querySelectorAll('[data-go]').forEach(function (link) {
+      link.addEventListener('click', function (event) { event.preventDefault(); go('section', link.dataset.go); window.scrollTo(0, 0); });
+    });
+    // A balance opens its orders; pressing it again, or Hide orders, closes them
+    document.querySelectorAll('.balance, .all-orders').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (body.dataset.orders === 'button' && btn.classList.contains('balance')) return;
+        go('filter', readHash().filter === btn.dataset.filter ? 'none' : btn.dataset.filter);
+      });
+    });
+    // More details opens all orders and closes whatever is open; inside, the status filter narrows the list
+    document.querySelector('.more-details').addEventListener('click', function () {
+      go('filter', Object.prototype.hasOwnProperty.call(FILTERS, readHash().filter) ? 'none' : 'all');
+    });
+    document.querySelectorAll('.orders__filters button').forEach(function (btn) {
+      btn.addEventListener('click', function () { go('filter', btn.dataset.filter); });
+    });
+    document.querySelector('.orders__close').addEventListener('click', function () { go('filter', 'none'); });
+    // Request payout sends the request: in the mockup it switches to the requested state
+    document.querySelectorAll('[data-request]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        // Greyed out below the minimum: a tap shows the tooltip instead (phones have no hover)
+        if (btn.getAttribute('aria-disabled') === 'true') {
+          var wrap = btn.parentElement;
+          wrap.classList.remove('is-dismissed');
+          wrap.classList.add('is-tip');
+          clearTimeout(wrap.tipTimer);
+          wrap.tipTimer = setTimeout(function () { wrap.classList.remove('is-tip'); }, 3500);
+          return;
+        }
+        go('state', baseMode(body.dataset.state) === 'many' ? 'many-requested' : 'requested');
+      });
+      btn.addEventListener('blur', function () { btn.parentElement.classList.remove('is-tip', 'is-dismissed'); });
+      btn.parentElement.addEventListener('mouseleave', function () { btn.parentElement.classList.remove('is-dismissed'); });
+    });
+    // Escape closes an open tooltip without moving the pointer or the focus
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      document.querySelectorAll('.req').forEach(function (wrap) { wrap.classList.remove('is-tip'); wrap.classList.add('is-dismissed'); });
+    });
+    document.querySelector('.pager__pages').addEventListener('click', function (event) {
+      var btn = event.target.closest('button[data-page]');
+      if (!btn || btn.disabled) return;
+      go('page', btn.dataset.page);
+      var panel = document.getElementById('orders');
+      if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView();
+    });
+
+    document.querySelectorAll('.copy button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.parentElement.querySelector('.link-url').textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+        btn.classList.add('is-copied');
+        btn.querySelector('span').textContent = 'Copied';
+        setTimeout(function () { btn.classList.remove('is-copied'); btn.querySelector('span').textContent = 'Copy'; }, 1600);
+      });
+    });
+
+    document.querySelectorAll('form').forEach(function (form) { form.addEventListener('submit', function (e) { e.preventDefault(); }); });
+    document.querySelectorAll('a[href="#"]').forEach(function (link) {
+      if (!link.dataset.go) link.addEventListener('click', function (e) { e.preventDefault(); });
+    });
+
+    window.addEventListener('hashchange', apply);
+    apply();
+  })();
+</script>
+</body>
+</html>

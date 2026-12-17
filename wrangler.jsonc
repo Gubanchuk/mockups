@@ -1,0 +1,10 @@
+{
+  "name": "ybg-mockups",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "none"
+  }
+}

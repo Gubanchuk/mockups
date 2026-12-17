@@ -1,1 +1,7 @@
-.vercel
+.wrangler/
+node_modules/
+.env*
+.dev.vars*
+.vercel/
+Thumbs.db
+.DS_Store

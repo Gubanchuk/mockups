@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HESI A2 MasterClass | Revised mockups</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400..800&display=swap">
+  <link rel="stylesheet" href="r4-base.css">
+  <link rel="stylesheet" href="r4-prep-ux.css">
+  <link rel="stylesheet" href="r4-map-ux.css">
+  <link rel="stylesheet" href="r4-ux-extra.css">
+  <link rel="stylesheet" href="r4-call-review.css?v=today-panel">
+  <link rel="stylesheet" href="r5-patrick.css?v=progress-alignment">
+</head>
+<body class="r5-demo" data-screen="laptop">
+  <div class="mock-bar r5-review-bar" role="toolbar" aria-label="Mockup options">
+    <nav class="r5-variants" aria-label="Mockup versions">
+      <a href="?layout=study" data-layout="study">Study &amp; Progress</a>
+      <a href="?layout=map" data-layout="map">Course Map</a>
+    </nav>
+    <div class="mock-group"><span>Version</span>
+      <div class="mock-seg" data-key="feat">
+        <button data-value="base">Redesign only</button>
+        <button data-value="new">With new features</button>
+      </div>
+    </div>
+    <div class="mock-group"><span>Student</span>
+      <div class="mock-seg" data-key="state">
+        <button data-value="new">Just bought</button>
+        <button data-value="progress">In progress</button>
+        <button data-value="done">All lessons done</button>
+      </div>
+    </div>
+    <details class="r5-preview-options" open>
+      <summary>Preview options <span class="r5-preview-current">
+        <span data-preview-current="desktop">Desktop</span><span data-preview-current="phone">Phone</span>
+        <span data-preview-current="first"> · First visit</span><span data-preview-current="badges"> · New labels hidden</span>
+        <span data-preview-current="ai"> · AI on</span><span data-preview-current="error"> · AI error</span><span data-preview-current="limit"> · AI limit reached</span>
+        <span data-preview-current="scored"> · Final result</span>
+      </span></summary>
+      <div class="r5-preview-extra">
+        <div class="mock-group"><span>Screen</span>
+          <div class="mock-seg" data-key="screen">
+            <button data-value="laptop">Desktop</button>
+            <button data-value="phone">Phone</button>
+          </div>
+        </div>
+        <div class="mock-group" data-only-new hidden><span>First visit</span>
+          <div class="mock-seg" data-key="first">
+            <button data-value="off">Off</button>
+            <button data-value="on">On</button>
+          </div>
+        </div>
+        <div class="mock-group" data-only-new hidden><span>New labels</span>
+          <div class="mock-seg" data-key="badges">
+            <button data-value="on">Show</button>
+            <button data-value="off">Hide</button>
+          </div>
+        </div>
+        <div class="mock-group" data-review-ai hidden><span>Claire AI</span>
+          <div class="mock-seg" data-key="ai">
+            <button data-value="off">Off</button>
+            <button data-value="on">On</button>
+          </div>
+        </div>
+        <div class="mock-group" data-only-ai hidden><span>AI state</span>
+          <div class="mock-seg" data-key="aiState">
+            <button data-value="ok">Normal</button>
+            <button data-value="error">Error</button>
+            <button data-value="limit">Limit reached</button>
+          </div>
+        </div>
+        <div class="mock-group" data-final-switch hidden><span>Final test (sample)</span>
+          <div class="mock-seg" data-key="final">
+            <button data-value="waiting">No result</button>
+            <button data-value="scored">With result</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="stage" id="stage"></div>
+  <script src="data/course.js"></script>
+  <script src="r4-call-review.js?v=course-subject"></script>
+  <script src="r5-patrick.js?v=sidebar-count-fraction"></script>
+  <script src="r4-prep-ux.js?v=progress-resume"></script>
+  <script src="r4-map-ux.js?v=course-home"></script>
+  <script src="r4-core-ux.js?v=progress-resume"></script>
+</body>
+</html>
