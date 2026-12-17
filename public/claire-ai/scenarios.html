@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сценарии Клэр · Your Best Grade</title>
+  <link rel="icon" href="assets/member/avatar.png">
+  <link rel="stylesheet" href="scenarios.css?v=4">
+  <script defer src="scenario-examples.js?v=5"></script>
+  <script defer src="scenarios.js?v=6"></script>
+</head>
+<body>
+  <header class="mast">
+    <a href="/claire-ai" class="brand"><img src="assets/member/a2-logo.png" alt="Your Best Grade"><span>Макеты Клэр</span></a>
+    <span class="draft">Варианты для обсуждения</span>
+  </header>
+  <div class="workspace">
+    <aside class="catalog">
+      <button id="catalog-toggle" aria-expanded="false" aria-controls="catalog-body">Выбрать сценарий <span aria-hidden="true">⌄</span></button>
+      <div id="catalog-body">
+        <div class="catalog-title"><h2>Сценарии</h2><span id="count"></span></div>
+        <nav id="case-list" aria-label="Сценарии студента"></nav>
+      </div>
+    </aside>
+    <main id="example">
+      <noscript>Для показа действий студента включите JavaScript.</noscript>
+      <p class="answer-note" id="catalog-notice" role="status" hidden></p>
+      <p class="location"><span>Где студент увидит Клэр</span> <b id="start-place"></b></p>
+      <h1 id="case-title" tabindex="-1"></h1>
+      <p id="premise"></p>
+      <section class="sheet" aria-label="Учебный пример">
+        <header class="sheet-head"><span class="place" id="screen-place"></span><span class="demo">Ответы Клэр подготовлены для макета</span></header>
+        <div id="screen"></div>
+      </section>
+      <button id="restart" type="button" hidden>Начать сначала</button>
+    </main>
+  </div>
+</body>
+</html>
