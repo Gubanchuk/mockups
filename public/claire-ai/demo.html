@@ -7,16 +7,16 @@
   <link rel="icon" href="assets/member/avatar.png">
   <link rel="stylesheet" href="scenarios.css?v=5">
   <link rel="stylesheet" href="ideas.css?v=1">
-  <script defer src="scenario-examples.js?v=5"></script>
-  <script defer src="ideas-data.js?v=1"></script>
-  <script defer src="ideas.js?v=1"></script>
-  <script defer src="scenarios.js?v=9"></script>
+  <script defer src="scenario-examples.js?v=6"></script>
+  <script defer src="ideas-data.js?v=2"></script>
+  <script defer src="ideas.js?v=2"></script>
+  <script defer src="scenarios.js?v=10"></script>
 </head>
 <body class="board">
   <header class="topbar"><div class="wrap">
     <a class="identity" href="/"><img src="assets/member/a2-logo.png" alt="Your Best Grade"><span>Клэр</span></a>
     <div class="review">
-      <span id="save-state">Оценки хранятся в этом браузере</span>
+      <span id="save-state">Отзыв хранится только в этом браузере</span>
       <button id="jump-menu" aria-haspopup="dialog">Все идеи <span>· 21</span></button>
       <button id="review" aria-haspopup="dialog">Мой отзыв <span id="count">0</span></button>
     </div>
@@ -24,17 +24,17 @@
   <noscript>Для просмотра примеров включите JavaScript.</noscript>
   <div id="board" class="wrap">
     <header class="intro">
-      <h1>Где Клэр поможет студенту?</h1>
-      <p>Здесь 21 идея. Выберите любую, пройдите пример от лица студента и решите, стоит ли делать такую функцию.</p>
+      <h1>Чем Клэр может помочь студенту?</h1>
+      <p>Здесь 21 идея. Откройте любой пример и попробуйте его в роли студента. Что стоит сделать, что обсудить, а от чего лучше отказаться?</p>
     </header>
     <div class="spread">
       <aside class="guide">
         <h2>Задачи студента</h2>
         <div id="groups"></div>
-        <label class="unseen"><input type="checkbox" id="pending"> Без оценки <span id="remaining"></span></label>
+        <label class="unseen"><input type="checkbox" id="pending"> Только без оценки <span id="remaining"></span></label>
         <div class="meter"><div id="bar"></div></div>
         <p id="progress" aria-live="polite"></p>
-        <p class="guide-note">Можно оценить только те идеи, которые вас заинтересовали. Список для Slack появится в разделе «Мой отзыв».</p>
+        <p class="guide-note">Оценивать всё необязательно. В разделе «Мой отзыв» можно скопировать свои оценки и комментарии для Slack.</p>
       </aside>
       <div id="list"></div>
     </div>
@@ -46,15 +46,15 @@
         <p class="locator" id="start-place"></p>
         <h1 id="case-title" tabindex="-1"></h1>
         <p id="premise"></p>
-        <section class="sheet" aria-label="Попробовать как студент">
+        <section class="sheet" aria-label="Пример для студента">
           <header class="sheet-head"><span class="place" id="screen-place"></span><span class="demo">Ответы Клэр подготовлены для макета</span></header>
           <div id="screen"></div>
         </section>
         <div class="reset-line"><button id="restart" hidden>Начать сначала</button></div>
       </article>
       <aside id="decision">
-        <h2>Что даёт студенту</h2><p id="benefit"></p>
-        <h2>Где нужен ИИ и что учесть</h2><p id="tradeoff"></p>
+        <h2>Что получит студент</h2><p id="benefit"></p>
+        <h2>Нужен ли здесь ИИ?</h2><p id="tradeoff"></p>
         <h2>Как проверить пользу</h2><p id="measure"></p>
         <div id="decision-controls"></div>
       </aside>
@@ -72,7 +72,7 @@
     <p id="tally"></p>
     <textarea id="result" rows="10" aria-label="Текст отзыва" readonly></textarea>
     <button class="primary" id="copy">Скопировать для Slack</button>
-    <p id="copy-result" role="status">Ничего не отправляется автоматически.</p>
+    <p id="copy-result" role="status">Отзыв нужно отправить в Slack вручную.</p>
   </dialog>
 </body>
 </html>

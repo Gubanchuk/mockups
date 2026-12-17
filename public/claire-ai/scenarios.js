@@ -16,11 +16,11 @@
   // The team walkthrough adds an optional delayed check. No real student data is saved.
   if (board) {
     const quiz = cases.get(idsInOrder[0]);
-    quiz.steps.at(-1).next = 'Вернуться через три дня · пример';
+    quiz.steps.at(-1).next = 'Перейти на три дня вперёд';
     quiz.steps.push({
-      heading:'Через три дня · Проверка без подсказки',
+      heading:'Прошло три дня. Попробуй без подсказки',
       text:'The list of topics ___ on the desk.', choices:['is','are'], correct:0,
-      reason:'Список один. The list is on the desk. Слова of topics описывают его содержимое.',
+      reason:'Глагол согласуется со словом list. Список один, поэтому выбираем is. Слова of topics уточняют, что в списке.',
       followUp:true
     });
   }
@@ -94,7 +94,7 @@
     const video = element('video', '', 'clip');
     video.playsInline = true;
     video.preload = 'auto';
-    const loading = element('p', 'Загружаем фрагмент на 00:' + seconds + '…', 'demo');
+    const loading = element('p', 'Загружаем видео с отметки 00:' + seconds + '…', 'demo');
     loading.setAttribute('role','status');
     video.hidden = true;
     video.setAttribute('aria-label','Пример из урока на 00:' + seconds);
@@ -106,7 +106,7 @@
     }, {once:true});
     video.addEventListener('error', () => {
       loading.remove();
-      video.replaceWith(element('p', 'Видео не загрузилось. Открой этот пример ещё раз.', 'answer-note correction'));
+      video.replaceWith(element('p', 'Видео не загрузилось. Открой пример заново или прочитай объяснение на странице.', 'answer-note correction'));
     }, {once:true});
     const captions = element('track');
     captions.kind = 'captions';
@@ -132,13 +132,13 @@
       status.tabIndex = -1;
       status.focus();
     };
-    const save = button('Сохранить в мои заметки', 'primary', () => {
+    const save = button('Сохранить в заметках', 'primary', () => {
       try {
         localStorage.setItem(key, text);
-        finish('Заметка сохранена в этом браузере. Её можно открыть ниже.');
+        finish('Заметка сохранена в этом браузере. Открой её ниже.');
       } catch {
         status.hidden = false;
-        status.textContent = 'Браузер заблокировал сохранение. Можно скопировать формулировку.';
+        status.textContent = 'Не удалось сохранить заметку. Выдели и скопируй текст правила.';
         if (!actions.querySelector('.secondary.copy-note')) {
           const [copy, result] = copyAction(text);
           copy.classList.add('copy-note');
@@ -146,10 +146,10 @@
         }
       }
     });
-    actions.append(save, button('Пропустить', 'secondary', () => finish('Сохранение пропущено.')));
+    actions.append(save, button('Пропустить', 'secondary', () => finish('Эта версия заметки не сохранена.')));
     const note = element('details', '', 'result-row');
     const noteText = element('p');
-    note.append(element('summary', 'Моя сохранённая заметка'), noteText);
+    note.append(element('summary', 'Открыть сохранённую заметку'), noteText);
     note.addEventListener('toggle', () => {
       if (!note.open) return;
       try {
@@ -164,11 +164,11 @@
 
   function showBowTie() {
     const cards = [
-      {label:'Балл боли по шкале', type:'Параметр', reason:'Балл — результат измерения. Его отслеживают при следующих наблюдениях.'},
-      {label:'Уточнить время появления боли', type:'Действие', reason:'Это действие, которое выполняет медсестра.'},
-      {label:'Боль в плече', type:'Состояние', reason:'Это состояние, описанное в учебной карте.'},
-      {label:'Частота пульса', type:'Параметр', reason:'Это показатель, который можно отслеживать.'},
-      {label:'Записать жалобу пациента', type:'Действие', reason:'Это действие медсестры по ведению записи.'}
+      {label:'Сила боли в баллах', type:'Параметр', reason:'Силу боли можно оценить повторно и сравнить результаты. Это параметр справа.'},
+      {label:'Уточнить время появления боли', type:'Действие', reason:'Уточнить время — действие. Перемести карточку влево.'},
+      {label:'Боль в плече', type:'Состояние', reason:'Боль в плече — состояние пациента. Его место в центре.'},
+      {label:'Частота пульса', type:'Параметр', reason:'Пульс можно измерять и сравнивать. Это параметр справа.'},
+      {label:'Записать жалобу пациента', type:'Действие', reason:'Записать жалобу — действие. Перемести карточку влево.'}
     ];
     const slots = ['Действие', 'Действие', 'Состояние', 'Параметр', 'Параметр'];
     const names = ['Действие 1', 'Действие 2', 'Состояние', 'Параметр 1', 'Параметр 2'];
@@ -274,8 +274,8 @@
       feedback.hidden = !checked;
       if (checked) {
         feedback.classList.toggle('correction', errors.length > 0);
-        feedback.textContent = errors.length ? 'Проверь места карточек:\n' + errors.join('\n') :
-          'Верно. В центре состояние, слева два действия, справа два параметра наблюдения.';
+        feedback.textContent = errors.length ? 'Переставь эти карточки.\n' + errors.join('\n') :
+          'Верно. В центре — состояние, слева — два действия, справа — два параметра.';
       }
       if (focusKey) screen.querySelector('[data-focus="' + focusKey + '"]')?.focus();
     }
@@ -297,16 +297,16 @@
       if (type === 'quiz') {
         screen.append(element('p', score + ' из ' + records.length, 'score'));
         const tips = [];
-        if (!records[1].right) tips.push('В конструкции neither … nor посмотри, кто стоит ближе к глаголу. Во втором вопросе это the badge, поэтому is.');
-        if (!records[0].right || !records[2].right) tips.push('Попробуй убрать уточнение между подлежащим и глаголом: the folders are blue, the box is on the shelf.');
+        if (!records[1].right) tips.push('В предложении с neither … nor найди ближайшую к глаголу часть подлежащего. Во втором вопросе это the badge, поэтому подходит is.');
+        if (!records[0].right || !records[2].right) tips.push('Мысленно убери уточнения. Получится The folders are blue и The box is on the shelf.');
         const message = tips.join(' ') || 'Во всех трёх предложениях ты выбрал верную форму глагола.';
-        screen.append(element('p', message + '\n\nРезультат исходного теста остался прежним.', 'copy'));
+        screen.append(element('p', message + '\n\nТренировка не меняет балл за исходный тест.', 'copy'));
       }
       for (const {step, selected, right} of records) {
         const detail = element('details', '', 'result-row');
         const label = type === 'quiz' ? step.text : step.heading;
         detail.append(element('summary', (right ? 'Верно · ' : 'Ошибка · ') + label));
-        detail.append(element('p', 'Твой выбор: ' + step.choices[selected] + '. ' + step.reason));
+        detail.append(element('p', 'Ты выбрал вариант «' + step.choices[selected] + '». ' + step.reason));
         screen.append(detail);
       }
       if (type === 'quiz' && score < records.length) {
@@ -317,10 +317,10 @@
     } else if (type === 'foundation') {
       const [fraction, base] = records;
       const findings = [
-        fraction.right ? 'Ты верно перевёл дробь в проценты: 1/4 = 25%.' : 'Повтори, как переводить дробь в проценты. Четверть от 100% — это 25%.',
-        base.right ? 'Ты верно выбрал цену до скидки — 80.' : 'Ты выбрал 60 — цену после скидки. Чтобы найти размер скидки в процентах, сравни разницу с первоначальной ценой 80.'
+        fraction.right ? 'С дробью всё верно. Четверть — это 25%.' : 'Начни с перевода дробей в проценты. Одна четверть — это 25 из 100, или 25%.',
+        base.right ? 'Ты правильно взял за основу цену до скидки — 80.' : 'Ты выбрал 60. Это цена после скидки. Разницу нужно делить на цену до скидки — 80.'
       ];
-      if (score === records.length) findings.push('Оба ответа верны. Попробуй рассчитать скидку целиком в новой задаче.');
+      if (score === records.length) findings.push('Теперь попробуй сам рассчитать скидку в новой задаче.');
       screen.append(element('p', findings.join('\n\n'), 'copy'));
       if (!fraction.right) {
         const lesson = element('details', '', 'result-row');
@@ -370,17 +370,17 @@
     note.tabIndex = -1;
     note.append(element('strong', chosen === step.correct ? 'Верно' : 'Почему этот ответ не подходит'), document.createTextNode(step.reason));
     if (step.hintScore) {
-      note.append(element('p', 'Балл за ответ: ' + (chosen === step.correct ? '1 из 1' : '0 из 1') +
-        '. Подсказка: ' + (attempt.usedHint ? 'использована.' : 'не использована.')));
+      note.append(element('p', 'За ответ — ' + (chosen === step.correct ? '1 из 1' : '0 из 1') +
+        '. ' + (attempt.usedHint ? 'Ты воспользовался подсказкой.' : 'Ты ответил без подсказки.')));
     }
     if (step.followUp) {
       const firstScore = collected().slice(0,3).filter(record => record.right).length;
-      note.append(element('p','Прошлая тренировка: ' + firstScore + ' из 3. Сегодня: ' +
-        (chosen === step.correct ? 'новый пример решён без подсказки.' : 'стоит повторить это правило ещё раз.')));
-      note.append(linkTo(ideaHref(1),'Разобрать правило на другом примере'));
+      note.append(element('p','В прошлый раз — ' + firstScore + ' из 3. Сегодня ' +
+        (chosen === step.correct ? 'ты справился без подсказки.' : 'стоит ещё раз разобрать правило.')));
+      note.append(linkTo(ideaHref(1),'Разобрать пример с the client'));
     }
     if (step.retryRecord) {
-      note.append(element('p', 'В результате урока: was — ошибка в первой попытке. Твой ответ при самопроверке: ' + step.choices[chosen] + '.'));
+      note.append(element('p', 'В уроке остался первый ответ — was. При самопроверке ты выбрал ' + step.choices[chosen] + '.'));
     }
     screen.append(note);
     if (position + 1 < active.steps.length) {
@@ -403,7 +403,7 @@
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        status.textContent = 'Текст выделен. Используй команду копирования.';
+        status.textContent = 'Браузер не скопировал текст. Скопируй выделенный фрагмент вручную.';
       }
     });
     return [copy, status];
@@ -436,7 +436,7 @@
     const message = element('p', '', 'demo');
     message.setAttribute('role', 'status');
     input.addEventListener('input', () => { message.textContent = ''; });
-    form.append(button('Подставить пример вопроса', 'secondary', () => {
+    form.append(button('Вставить пример', 'secondary', () => {
       input.value = config.example;
       message.textContent = '';
       input.focus();
@@ -458,13 +458,13 @@
 
   function calculationForm(step) {
     const form = element('form', '', 'student-form');
-    const difference = addField(form, '1. Какая разница в цене у тебя получилась?', element('input'));
-    const divisor = addField(form, '2. На какую сумму ты делил эту разницу?', element('input'));
+    const difference = addField(form, '1. На сколько снизилась цена?', element('input'));
+    const divisor = addField(form, '2. На какое число ты разделил разницу?', element('input'));
     for (const field of [difference, divisor]) {
       field.type = 'number';
       field.step = 'any';
     }
-    form.append(button('Подставить расчёт из примера', 'secondary', () => {
+    form.append(button('Вставить пример расчёта', 'secondary', () => {
       difference.value = '20';
       divisor.value = '60';
       difference.focus();
@@ -478,18 +478,18 @@
 
   function calculationReview(step) {
     const {difference, divisor} = attempt.calculation;
-    const submitted = 'Твой расчёт: разница — ' + difference + ', делитель — ' + divisor + '.\n\n';
+    const submitted = 'Разница цен — ' + difference + ', делитель — ' + divisor + '.\n\n';
     if (difference !== 20) {
       return {...step, heading:'Клэр · Проверь первый шаг', text:submitted + 'Сначала вычти новую цену из первоначальной. Сколько будет 80 − 60?',
         choices:['20','60','140'], correct:0,
         reason:'80 − 60 = 20. Теперь раздели 20 на первоначальную цену 80. Получится 25%.'};
     }
     if (divisor !== 80) {
-      return {...step, heading:'Клэр · Проверь второй шаг', text:submitted + 'Первый шаг верный: 80 − 60 = 20. Ты делил на ' + divisor + '. Как запишешь долю от первоначальной цены?',
+      return {...step, heading:'Клэр · Проверь второй шаг', text:submitted + 'Ты верно нашёл разницу цен. 80 − 60 = 20. Затем ты разделил 20 на ' + divisor + '. Какую дробь нужно составить, чтобы найти скидку?',
         choices:['20 / 80','60 / 80','20 / 60'], correct:0,
-        reason:'20 / 80 = 0,25. Цена снизилась на 25%.'};
+        reason:'За основу берём цену до скидки. 20 / 80 = 0,25, то есть 25%.'};
     }
-    return {...step, heading:'Клэр · Оба шага верны', text:submitted + '20 / 80 = 0,25. Это скидка 25%. Сравни со своим ответом в тесте — там ты выбрал 33%.'};
+    return {...step, heading:'Клэр · Оба шага верны', text:submitted + '20 / 80 = 0,25. По твоему расчёту скидка равна 25%. В тесте ты выбрал 33%. Проверь, совпадает ли выбранный ответ с расчётом.'};
   }
 
   function feedbackForm(step) {
@@ -501,7 +501,7 @@
     submitForm(form, step.next, () => {
       attempt.feedback = input.value.trim();
       if (!attempt.feedback) {
-        input.setCustomValidity('Напиши вопрос по заданию.');
+        input.setCustomValidity('Напиши, что в условии вызывает сомнения.');
         input.reportValidity();
         return;
       }
@@ -513,8 +513,8 @@
   function showEntry(step) {
     const {kind, spot, message, before} = active.entry;
     const labels = {
-      request:'Студент обращается к Клэр',
-      offer:'Клэр предлагает сама'
+      request:'Студент просит о помощи',
+      offer:'Клэр предлагает помощь'
     };
     const entry = element('section', '', 'claire-entry ' + kind);
     entry.setAttribute('aria-label', labels[kind]);
@@ -538,7 +538,7 @@
     let step = active.steps[position];
     if (step.followUp && !collected()[1].right) {
       step = {...step, text:'Neither the driver nor the passengers ___ ready.',correct:1,
-        reason:'Здесь ближе к глаголу passengers. Пассажиров несколько, поэтому are.'};
+        reason:'После nor стоит the passengers. Пассажиров несколько, поэтому выбираем are.'};
     }
     if (step.reviewCalculation) step = calculationReview(step);
     if (step.hintScore && !attempt.usedHint) {
@@ -552,7 +552,7 @@
         (!/00:12|перв/iu.test(q) && (form ? form === 'are' : attempt.videoTime >= 25));
       const showAre = attempt.compareVideo ? attempt.compareVideo === 25 : second;
       if (showAre) step = {...step, clip:25, heading:'Клэр · Почему во второй фразе are',
-        text:'На 00:25 звучит «Neither the doctor nor the nurses are available». Теперь ближе к глаголу the nurses — несколько медсестёр. Поэтому здесь are.'};
+        text:'На отметке 00:25 звучит «Neither the doctor nor the nurses are available». Ближе к глаголу стоит the nurses. Медсестёр несколько, поэтому выбираем are.'};
       step.links = [{label: showAre ? 'Сравнить с is на 00:12' : 'Сравнить с are на 00:25', compare: true}];
     }
     const heading = element('h2', step.heading);
@@ -619,7 +619,7 @@
     const notice = byId('catalog-notice');
     const retired = [8, 19, 26].includes(legacyId);
     if (notice) notice.hidden = !retired;
-    if (notice) notice.textContent = retired ? 'Этот сценарий убран из подборки. Открыт первый пример каталога.' : '';
+    if (notice) notice.textContent = retired ? 'Этого примера больше нет в подборке. Выберите другой из каталога.' : '';
     if (location.hash !== ideaHref(active.id)) history.replaceState(history.state, '', ideaHref(active.id));
     const savedStep = planHasDiscounts ? active.steps.findIndex(step => step.planSaved) : -1;
     // In the guided route the previous screen has already introduced the quiz.

@@ -15,7 +15,7 @@
   const tiles = new Map();
   let active = null;
   let returnTo, focusOn;
-  const warn = () => { $('save-state').textContent = 'Хранится только до обновления страницы'; };
+  const warn = () => { $('save-state').textContent = 'Скопируйте отзыв до перезагрузки страницы. Браузер его не сохранит.'; };
   let saved;
   try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch { warn(); }
   for (const n of ids) {
@@ -32,7 +32,7 @@
     const count = ids.filter(voted).length;
     $('remaining').textContent = ids.length - count;
     $('count').textContent = ids.filter(selected).length;
-    $('progress').textContent = 'Оценено ' + count + ' из ' + ids.length;
+    $('progress').textContent = 'С оценкой · ' + count + ' из ' + ids.length;
     $('bar').style.width = 100 * count / ids.length + '%';
     document.querySelectorAll('.ballot').forEach(box => {
       const o = opinions[box.dataset.id];
@@ -40,7 +40,7 @@
         btn.setAttribute('aria-pressed', btn.dataset.vote === o.vote);
       }
       const note = box.querySelector('.note-toggle');
-      if (note) note.textContent = o.note.trim() ? 'Изменить комментарий' : '＋ Комментарий';
+      if (note) note.textContent = note.getAttribute('aria-expanded') === 'true' ? 'Свернуть комментарий' : o.note.trim() ? 'Изменить комментарий' : '＋ Комментарий';
     });
   }
   function save() {
@@ -55,7 +55,7 @@
     votes.setAttribute('role','group');
     votes.setAttribute('aria-label','Оценить идею №' + n + ' · ' + topics[n][0]);
     const note = make('textarea','note');
-    note.placeholder = 'Почему? Что стоит изменить?';
+    note.placeholder = 'Что полезно студенту? Что стоит изменить?';
     note.rows = 2;
     note.maxLength = 350;
     note.setAttribute('aria-label','Комментарий к идее №' + n);
@@ -84,6 +84,7 @@
       control.onclick = () => {
         note.hidden = !note.hidden;
         control.setAttribute('aria-expanded',!note.hidden);
+        refresh();
         if (!note.hidden) note.focus();
       };
       box.append(control);
@@ -139,14 +140,14 @@
         const open = make('a','open');
         open.href = link(n);
         open.append(make('span','num','№'+n),make('h3','',title),make('p','question',problem),
-          make('p','outcome',benefit),make('span','run','Попробовать →'));
+          make('p','outcome',benefit),make('span','run','Открыть пример →'));
         tile.append(open,ballot(n,false));
         tiles.set(n,tile);
         group.append(tile);
       }
       $('list').append(group);
     });
-    const done = make('p','empty','Вы оценили все идеи. Снимите фильтр, чтобы изменить выбор, или откройте «Мой отзыв».');
+    const done = make('p','empty','Вы оценили все идеи. Откройте «Мой отзыв» или снимите галочку «Только без оценки», чтобы изменить выбор.');
     done.id = 'done';
     $('list').append(done);
     $('pending').onchange = () => {applyFilter(); window.scrollTo(0,0);};
@@ -209,7 +210,7 @@
     for (const [i,vote] of [...buttons,''].entries()) {
       const subset = chosen.filter(n=>opinions[n].vote===vote);
       if (!subset.length) continue;
-      const label = labels[i] || 'Комментарии';
+      const label = labels[i] || 'Без оценки';
       tally.push((vote || label)+' — '+subset.length);
       lines.push(label);
       for (const n of subset) {
@@ -220,23 +221,23 @@
     }
     if (chosen.length) {
       lines.unshift('Клэр · мой отзыв','');
-      lines.push('Примеры · '+location.origin+location.pathname);
+      lines.push('Открыть примеры · '+location.origin+location.pathname);
     }
-    $('tally').textContent = tally.join(' · ') || 'Пока нет оценок. Выберите идею или оставьте комментарий.';
+    $('tally').textContent = tally.join(' · ') || 'Здесь появятся идеи, которые вы оцените или прокомментируете.';
     $('result').value = lines.join('\n');
     $('result').hidden = !chosen.length;
     $('copy').disabled = !chosen.length;
-    $('copy-result').textContent = 'Проверьте текст перед копированием. Ничего не отправляется автоматически.';
+    $('copy-result').textContent = chosen.length ? 'Скопируйте отзыв и вставьте его в Slack. С этой страницы он не отправится.' : 'Чтобы начать, закройте это окно и отметьте любую идею.';
     $('report').showModal();
   }
   $('review').onclick = summary;
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText($('result').value);
-      $('copy-result').textContent = 'Скопировано. Теперь можно вставить отзыв в Slack.';
+      $('copy-result').textContent = 'Отзыв скопирован. Вставьте его в Slack.';
     } catch {
       $('result').select();
-      $('copy-result').textContent = 'Скопируйте выделенный текст вручную.';
+      $('copy-result').textContent = 'Браузер не скопировал отзыв. Скопируйте выделенный текст вручную.';
     }
   };
   window.claireBoard = { build, overview, open };
