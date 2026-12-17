@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как Клэр помогает учиться · Your Best Grade</title>
+  <link rel="icon" href="assets/member/avatar.png">
+  <link rel="stylesheet" href="scenarios.css?v=5">
+  <link rel="stylesheet" href="demo.css?v=1">
+  <script defer src="scenario-examples.js?v=5"></script>
+  <script defer src="demo.js?v=1"></script>
+  <script defer src="scenarios.js?v=8"></script>
+</head>
+<body class="tour">
+  <header class="mast">
+    <a class="brand" href="/"><img src="assets/member/a2-logo.png" alt="Your Best Grade"><span>Клэр</span></a>
+    <a class="all" href="scenarios.html">Все 21 сценарий <span aria-hidden="true">↗</span></a>
+  </header>
+  <div class="workspace">
+    <aside class="catalog">
+      <button id="catalog-toggle" aria-expanded="false" aria-controls="catalog-body">Пять идей <span aria-hidden="true">⌄</span></button>
+      <div id="catalog-body">
+        <h2>Пять идей Клэр</h2>
+        <p>Попробуйте каждый пример от лица студента. Отметьте идеи для следующего макета.</p>
+        <nav id="case-list" aria-label="Направления"></nav>
+      </div>
+      <button class="picks" id="open-picks" aria-haspopup="dialog">Мой выбор <span id="pick-count">0</span></button>
+    </aside>
+    <main id="example">
+      <noscript>Для показа действий студента включите JavaScript.</noscript>
+      <p class="location"><span id="part"></span> <b id="start-place"></b></p>
+      <h1 id="case-title" tabindex="-1"></h1>
+      <p id="premise"></p>
+      <section class="sheet" aria-label="Учебный пример">
+        <header class="sheet-head"><span class="place" id="screen-place"></span><span class="demo">Ответы Клэр подготовлены заранее</span></header>
+        <div id="screen"></div>
+      </section>
+      <div class="under">
+        <button id="pick" aria-pressed="false"></button>
+        <button id="restart" type="button" hidden>Начать сначала</button>
+      </div>
+      <div id="next"></div>
+    </main>
+  </div>
+  <dialog id="choices" aria-labelledby="summary-title">
+    <form method="dialog"><button class="close" autofocus aria-label="Закрыть">×</button></form>
+    <h2 id="summary-title">Что проработать дальше?</h2>
+    <p>Выберите идеи для следующего макета. Номера совпадают с полным каталогом.</p>
+    <div id="options"></div>
+    <label for="message">Текст для Slack</label>
+    <textarea id="message" rows="5" readonly></textarea>
+    <button id="copy" class="primary">Скопировать выбор</button>
+    <p id="hint" role="status"></p>
+  </dialog>
+</body>
+</html>

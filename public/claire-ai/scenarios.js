@@ -1,4 +1,5 @@
 (() => {
+  const board = window.claireBoard;
   const tour = window.claireTour;
   const cases = new Map(window.claireScenarios.map(item => [item.id, item]));
   const groups = [
@@ -12,6 +13,17 @@
   const idsInOrder = groups.flatMap(group => group.ids);
   const numberById = new Map(idsInOrder.map((id, index) => [id, index + 1]));
   const byId = id => document.getElementById(id);
+  // The team walkthrough adds an optional delayed check. No real student data is saved.
+  if (board) {
+    const quiz = cases.get(idsInOrder[0]);
+    quiz.steps.at(-1).next = 'Вернуться через три дня · пример';
+    quiz.steps.push({
+      heading:'Через три дня · Проверка без подсказки',
+      text:'The list of topics ___ on the desk.', choices:['is','are'], correct:0,
+      reason:'Список один. The list is on the desk. Слова of topics описывают его содержимое.',
+      followUp:true
+    });
+  }
   const screen = byId('screen');
   const toggle = byId('catalog-toggle');
   const nav = byId('case-list');
@@ -48,6 +60,7 @@
   }
 
   function buildCatalog() {
+    if (board) return board.build();
     if (tour) return tour.build(numberById);
     for (const group of groups) {
       nav.append(element('h3', group.title));
@@ -360,6 +373,12 @@
       note.append(element('p', 'Балл за ответ: ' + (chosen === step.correct ? '1 из 1' : '0 из 1') +
         '. Подсказка: ' + (attempt.usedHint ? 'использована.' : 'не использована.')));
     }
+    if (step.followUp) {
+      const firstScore = collected().slice(0,3).filter(record => record.right).length;
+      note.append(element('p','Прошлая тренировка: ' + firstScore + ' из 3. Сегодня: ' +
+        (chosen === step.correct ? 'новый пример решён без подсказки.' : 'стоит повторить это правило ещё раз.')));
+      note.append(linkTo(ideaHref(1),'Разобрать правило на другом примере'));
+    }
     if (step.retryRecord) {
       note.append(element('p', 'В результате урока: was — ошибка в первой попытке. Твой ответ при самопроверке: ' + step.choices[chosen] + '.'));
     }
@@ -517,6 +536,10 @@
 
   function draw(focus) {
     let step = active.steps[position];
+    if (step.followUp && !collected()[1].right) {
+      step = {...step, text:'Neither the driver nor the passengers ___ ready.',correct:1,
+        reason:'Здесь ближе к глаголу passengers. Пассажиров несколько, поэтому are.'};
+    }
     if (step.reviewCalculation) step = calculationReview(step);
     if (step.hintScore && !attempt.usedHint) {
       step = {...step, heading:'Твой ответ', text:'Сколько минут в 1,5 часа?'};
@@ -545,6 +568,7 @@
     byId('screen-place').textContent = position === 0
       ? 'Что видит студент'
       : 'Шаг ' + (position + 1) + ' из ' + active.steps.length;
+    if (board && step.report === 'quiz') byId('screen-place').textContent = 'Итог тренировки';
     if (position === 0) showEntry(step);
     else if (step.feedbackDraft) screen.append(feedbackForm(step));
     else if (step.choices) choices(step);
@@ -561,7 +585,7 @@
           const outside = tour && target && !tour.contains(target);
           const link = linkTo(href ?? ((outside ? 'scenarios.html' : '') + ideaHref(target)), label);
           if (tour && target === 3) link.textContent = 'Пройти тренировку · 3 вопроса';
-          if (tour && (target === 3 || (target === 22 && step.planSaved))) {
+          if ((tour || board) && (target === 3 || (target === 22 && step.planSaved))) {
             link.className = 'primary';
             actions.prepend(link);
           } else actions.append(link);
@@ -569,7 +593,7 @@
       }
       if (actions.childElementCount) screen.append(actions);
     }
-    if (tour && active.id === 3 && step.choices) byId('screen-place').textContent = 'Тренировка';
+    if ((tour || board) && active.id === 3 && step.choices) byId('screen-place').textContent = step.followUp ? 'Следующее занятие' : 'Тренировка';
     restart.hidden = position === 0 && !answers.size;
     if (focus) {
       heading.focus({preventScroll:true});
@@ -583,6 +607,13 @@
     const number = Number(location.hash.match(/^#idea-(\d+)$/)?.[1]);
     const legacyId = Number(location.hash.match(/^#case-(\d+)$/)?.[1]);
     const merged = {15:25, 17:1, 18:10};
+    if (board && !idsInOrder[number - 1]) {
+      active = null;
+      screen.replaceChildren();
+      board.overview();
+      return;
+    }
+    const fromComparison = board && active?.id === 2 && position > 0 && number === 1;
     active = cases.get(idsInOrder[number - 1] ?? merged[legacyId] ?? legacyId) || cases.get(idsInOrder[0]);
     if (tour && (!idsInOrder[number - 1] || !tour.contains(active.id))) active = cases.get(tour.first);
     const notice = byId('catalog-notice');
@@ -592,19 +623,20 @@
     if (location.hash !== ideaHref(active.id)) history.replaceState(history.state, '', ideaHref(active.id));
     const savedStep = planHasDiscounts ? active.steps.findIndex(step => step.planSaved) : -1;
     // In the guided route the previous screen has already introduced the quiz.
-    position = tour && active.id === 3 ? 1 : Math.max(0, savedStep);
+    position = (tour && active.id === 3) || fromComparison ? 1 : Math.max(0, savedStep);
     answers = new Map();
     attempt = {};
     byId('case-title').textContent = '№' + numberById.get(active.id) + '. ' + active.title;
     byId('premise').textContent = active.premise;
     byId('start-place').textContent = active.place;
     document.title = active.title + ' · Клэр';
-    if (tour) tour.open(active.id);
+    if (board) board.open(number);
+    else if (tour) tour.open(active.id);
     else {
       nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
       nav.querySelector('[data-case="' + active.id + '"]').setAttribute('aria-current', 'page');
     }
-    toggle.setAttribute('aria-expanded', 'false');
+    toggle?.setAttribute('aria-expanded', 'false');
     draw(false);
     if (focus) {
       byId('case-title').focus({preventScroll:true});
@@ -612,10 +644,10 @@
     }
   }
 
-  toggle.addEventListener('click', () => {
+  toggle?.addEventListener('click', () => {
     toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
   });
-  nav.addEventListener('click', event => {
+  nav?.addEventListener('click', event => {
     if (event.target.closest('a')?.hash === location.hash) {
       toggle.setAttribute('aria-expanded', 'false');
       byId('case-title').focus();
