@@ -1,4 +1,5 @@
 (() => {
+  const tour = window.claireTour;
   const cases = new Map(window.claireScenarios.map(item => [item.id, item]));
   const groups = [
     {title:'Кабинет, прогресс и план', ids:[3,2,20,22,24]},
@@ -47,6 +48,7 @@
   }
 
   function buildCatalog() {
+    if (tour) return tour.build(numberById);
     for (const group of groups) {
       nav.append(element('h3', group.title));
       for (const id of group.ids) {
@@ -273,10 +275,11 @@
     if (type === 'quiz' || type === 'timeline') {
       if (type === 'quiz') {
         screen.append(element('p', score + ' из ' + records.length, 'score'));
-        const message = score === records.length
-          ? 'Во всех трёх предложениях ты выбрал верную форму глагола.'
-          : 'Открой разбор нужного ответа и посмотри, с каким словом согласуется глагол.';
-        screen.append(element('p', message + ' Это балл за отдельную тренировку. Результат исходного теста остался прежним.', 'copy'));
+        const tips = [];
+        if (!records[1].right) tips.push('В конструкции neither … nor посмотри, кто стоит ближе к глаголу. Во втором вопросе это the badge, поэтому is.');
+        if (!records[0].right || !records[2].right) tips.push('Попробуй убрать уточнение между подлежащим и глаголом: the folders are blue, the box is on the shelf.');
+        const message = tips.join(' ') || 'Во всех трёх предложениях ты выбрал верную форму глагола.';
+        screen.append(element('p', message + '\n\nРезультат исходного теста остался прежним.', 'copy'));
       }
       for (const {step, selected, right} of records) {
         const detail = element('details', '', 'result-row');
@@ -419,6 +422,7 @@
         return;
       }
       attempt.question = question;
+      attempt.videoTime = screen.querySelector('video')?.currentTime;
       advance();
     });
     form.append(message);
@@ -512,8 +516,9 @@
     if (step.reply === 'video') {
       // Prefer the form the student asks about over a noun shared by both examples.
       const q = attempt.question;
+      const form = q.match(/\b(is|are)\b/iu)?.[0].toLowerCase();
       const second = /00:25|втор(?:ой|ая|ом|ую)/iu.test(q) ||
-        (!/00:12|перв/iu.test(q) && /\bare\b/i.test(q) && !/\bis\b/i.test(q));
+        (!/00:12|перв/iu.test(q) && (form ? form === 'are' : attempt.videoTime >= 25));
       const showAre = attempt.compareVideo ? attempt.compareVideo === 25 : second;
       if (showAre) step = {...step, clip:25, heading:'Клэр · Почему во второй фразе are',
         text:'На 00:25 звучит «Neither the doctor nor the nurses are available». Теперь ближе к глаголу the nurses — несколько медсестёр. Поэтому здесь are.'};
@@ -544,12 +549,26 @@
           attempt.compareVideo = step.clip === 12 ? 25 : 12;
           draw(true);
         }));
-        else actions.append(linkTo(href ?? ideaHref(target), label));
+        else {
+          const outside = tour && target && !tour.contains(target);
+          const link = linkTo(href ?? ((outside ? 'scenarios.html' : '') + ideaHref(target)), label);
+          if (tour && target === 3) link.textContent = 'Пройти тренировку · 3 вопроса';
+          if (tour && (target === 3 || (target === 22 && step.planSaved))) {
+            link.className = 'primary';
+            actions.prepend(link);
+          } else actions.append(link);
+        }
       }
       if (actions.childElementCount) screen.append(actions);
     }
+    if (tour && active.id === 3 && step.choices) byId('screen-place').textContent = 'Тренировка';
     restart.hidden = position === 0 && !answers.size;
-    if (focus) heading.focus();
+    if (focus) {
+      heading.focus({preventScroll:true});
+      if (screen.getBoundingClientRect().top < 0 || screen.getBoundingClientRect().top > innerHeight * 0.4) {
+        screen.closest('.sheet').scrollIntoView({block:'start'});
+      }
+    }
   }
 
   function openCase(focus) {
@@ -557,24 +576,32 @@
     const legacyId = Number(location.hash.match(/^#case-(\d+)$/)?.[1]);
     const merged = {15:25, 17:1, 18:10};
     active = cases.get(idsInOrder[number - 1] ?? merged[legacyId] ?? legacyId) || cases.get(idsInOrder[0]);
+    if (tour && (!idsInOrder[number - 1] || !tour.contains(active.id))) active = cases.get(tour.first);
     const notice = byId('catalog-notice');
     const retired = [8, 19, 26].includes(legacyId);
-    notice.hidden = !retired;
-    notice.textContent = retired ? 'Этот сценарий убран из подборки. Открыт первый пример каталога.' : '';
+    if (notice) notice.hidden = !retired;
+    if (notice) notice.textContent = retired ? 'Этот сценарий убран из подборки. Открыт первый пример каталога.' : '';
     if (location.hash !== ideaHref(active.id)) history.replaceState(history.state, '', ideaHref(active.id));
     const savedStep = planHasDiscounts ? active.steps.findIndex(step => step.planSaved) : -1;
-    position = savedStep >= 0 ? savedStep : 0;
+    // In the guided route the previous screen has already introduced the quiz.
+    position = tour && active.id === 3 ? 1 : Math.max(0, savedStep);
     answers = new Map();
     attempt = {};
     byId('case-title').textContent = '№' + numberById.get(active.id) + '. ' + active.title;
     byId('premise').textContent = active.premise;
     byId('start-place').textContent = active.place;
     document.title = active.title + ' · Клэр';
-    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    nav.querySelector('[data-case="' + active.id + '"]').setAttribute('aria-current', 'page');
+    if (tour) tour.open(active.id);
+    else {
+      nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      nav.querySelector('[data-case="' + active.id + '"]').setAttribute('aria-current', 'page');
+    }
     toggle.setAttribute('aria-expanded', 'false');
     draw(false);
-    if (focus) byId('case-title').focus();
+    if (focus) {
+      byId('case-title').focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
   }
 
   toggle.addEventListener('click', () => {
@@ -588,7 +615,8 @@
   });
   restart.addEventListener('click', () => {
     if (active.steps.some(step => step.planSaved)) planHasDiscounts = false;
-    openCase(true);
+    if (tour && active.id === 3) location.hash = ideaHref(tour.first);
+    else openCase(true);
   });
   window.addEventListener('hashchange', () => openCase(true));
   buildCatalog();
