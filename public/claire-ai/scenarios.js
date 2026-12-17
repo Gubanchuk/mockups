@@ -62,7 +62,7 @@
   }
 
   function getClipSource() {
-    const path = 'media/agreement.webm';
+    const path = 'media/agreement.webm?v=2';
     if (location.protocol === 'file:') return Promise.resolve(path);
     // The local preview may serve the whole WebM without byte-range support.
     if (!clipSource) {
@@ -81,10 +81,18 @@
     const video = element('video', '', 'clip');
     video.playsInline = true;
     video.preload = 'auto';
-    video.poster = 'media/agreement-poster.jpg';
+    const loading = element('p', 'Загружаем фрагмент на 00:' + seconds + '…', 'demo');
+    loading.setAttribute('role','status');
+    video.hidden = true;
+    video.setAttribute('aria-label','Пример из урока на 00:' + seconds);
     video.addEventListener('loadedmetadata', () => { video.currentTime = seconds; }, {once:true});
-    video.addEventListener('seeked', () => { video.controls = true; }, {once:true});
+    video.addEventListener('seeked', () => {
+      loading.remove();
+      video.hidden = false;
+      video.controls = true;
+    }, {once:true});
     video.addEventListener('error', () => {
+      loading.remove();
       video.replaceWith(element('p', 'Видео не загрузилось. Открой этот пример ещё раз.', 'answer-note correction'));
     }, {once:true});
     const captions = element('track');
@@ -93,7 +101,7 @@
     captions.label = 'English';
     captions.src = 'assets/member/agreement.vtt';
     video.append(captions);
-    screen.append(video);
+    screen.append(loading, video);
     const source = await getClipSource();
     if (video.isConnected) video.src = source;
   }
