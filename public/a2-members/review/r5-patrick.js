@@ -10,7 +10,7 @@
     const next = new URL(link.href);
     const current = new URLSearchParams(location.hash.slice(1));
     const hash = new URLSearchParams();
-    for (const key of ["state", "feat", "screen", "solo"]) {
+    for (const key of ["state", "feat", "screen", "solo", "ai", "aist", "badges", "final", "practice"]) {
       if (current.has(key)) hash.set(key, current.get(key));
     }
     next.hash = hash.toString();
@@ -175,7 +175,7 @@
   }
 
   function greeting(m, R) {
-    const welcome = m.key === "new" ? "Welcome to HESI A2, " : "Welcome back, ";
+    const welcome = m.key === "new" && !m.done ? "Welcome to HESI A2, " : "Welcome back, ";
     return '<div class="r5-greeting"><h1>' + welcome + R.esc(m.name) + '!</h1></div>';
   }
 
@@ -184,7 +184,7 @@
     return '<details class="r5-guide"><summary>How to use this course' + chevron + '</summary>' +
       '<p>Study the subjects your school requires.</p><ol>' +
       '<li>Start with the Introduction to see how the course works.</li>' +
-      '<li>Take the 40-question diagnostic quiz to see what to review.</li>' +
+      '<li>Take the 40-question diagnostic test to see what to review.</li>' +
       '<li>Study a little each day. Answer the questions under each lesson.</li>' +
       '<li>Use practice tests' + (m.nf ? ' and the final test' : '') + ' to decide what to review again.</li>' +
       '</ol></details>';
@@ -203,7 +203,7 @@
     return '<a href="#"' + R.go("The lesson page: " + title) + ' data-lesson-subject="' + R.esc(subject.id) + '"' +
       (selected ? ' aria-current="page"' : "") + '>' +
       (layout === "map" ? check : "") +
-      '<span class="r5-link-title">' + R.esc(lessonLabel(subject, title)) + '</span>' +
+      '<span class="r5-link-title">' + R.esc(title) + '</span>' +
       (trailing ? '<span class="r5-link-status">' + trailing + '</span>' : '') + endIcon + '</a>';
   }
 
@@ -213,8 +213,21 @@
     return m.next?.sec.id === subject.id && m.next.idx === index ? "Up next" : "";
   }
 
-  function lessonLabel(subject, title) {
-    return subject.intro && title === "Diagnostic Test" ? "Diagnostic quiz" : title;
+  // Match the four topic headings in the A2 member menu. Keep the lesson
+  // numbers continuous so completion, links and practice results stay aligned.
+  const grammarTopics = [
+    ["Subject-Verb Agreement I", "Grammatical Structures"],
+    ["Pronouns I", "Pronouns and Prepositions"],
+    ["Passive Voice", "Verbs"],
+    ["Punctuation I", "Punctuation"]
+  ];
+  function lessonGroup(subject, index, atStart = false) {
+    if (subject.id !== 'grammar') return '';
+    const topic = grammarTopics.findLast(([first]) => {
+      const start = subject.lessons.indexOf(first);
+      return start >= 0 && (atStart ? index === start : index >= start);
+    });
+    return topic ? '<span class="r6-topic">' + topic[1] + '</span>' : '';
   }
 
   function syllabus(m, R) {
@@ -240,9 +253,9 @@
         subject.lessons.map((title, index) => {
           const status = lessonStatus(subject, index, m);
           if (status === "Up next") {
-            return '<li class="r5-nav-lesson-with-status">' + lessonLink(subject, title, R) + statusLabels([status]) + '</li>';
+            return '<li class="r5-nav-lesson-with-status">' + lessonGroup(subject, index, true) + lessonLink(subject, title, R) + statusLabels([status]) + '</li>';
           }
-          return '<li>' + lessonLink(subject, title, R, status ? [status] : []) + '</li>';
+          return '<li>' + lessonGroup(subject, index, true) + lessonLink(subject, title, R, status ? [status] : []) + '</li>';
         }).join("") + '</ul></details>';
     }).join("");
     const separate = m.chosen && m.hasExamSubjects !== false && m.skipped.length;
@@ -255,13 +268,14 @@
     const view = R.state.view;
     const isStudy = cls === "pr";
     const catalogOpen = R.state.open[m.key].navCatalog ?? view === "lesson";
-    const completed = m.secs.reduce((count, subject) => count + subject.done, 0);
+    const completed = m.done;
     const navCatalog = '<details class="r5-nav-catalog"' + (catalogOpen ? ' open' : '') +
       '><summary class="r4-side-a" data-label="Lessons">' + book +
-      '<span class="r4-side-t">Lessons</span><span class="r5-nav-total"><strong>' + completed + '</strong> completed</span>' + chevron +
+      '<span class="r4-side-t">Lessons</span><span class="r5-nav-total">' +
+      (completed ? '<strong>' + completed + '</strong> ' + (m.chosen ? 'done in plan' : 'completed') : 'Browse') + '</span>' + chevron +
       '</summary>' + syllabus(m, R) + '</details>';
     const links = [
-      { label: isStudy ? "Study" : "Home", icon: icons.study || icons.home, attrs: ' data-view="home"', on: view === "home" },
+      { label: isStudy ? "Study" : "Course Map", icon: icons.study || icons.home, attrs: ' data-view="home"', on: view === "home" },
       { disclosure: navCatalog },
       { label: "Practice tests", icon: icons.tests, attrs: R.go("The Practice tests page (/a2/practice_tests)"), on: view === "practice" },
       { label: "Comments", icon: icons.questions, attrs: ' data-view="questions"', on: view === "questions", count: m.unread },
@@ -293,14 +307,15 @@
       if (today[subject.id + ":" + index]) statuses.push("Today");
       const extra = index < preview.start || index >= preview.start + previewSize;
       return '<li' + (extra ? ' data-r5-extra-lesson' + (preview.full ? '' : ' hidden') : '') + '>' +
-        (next ? statusLabels([status]) : '') + lessonLink(subject, title, R, statuses) + '</li>';
+        lessonGroup(subject, index, true) + (next ? statusLabels([status]) : '') + lessonLink(subject, title, R, statuses) + '</li>';
     }).join("");
   }
 
   function subjectTests(subject, R) {
-    return subject.tests.map((test) =>
-      '<li><a href="#"' + R.go("The practice test: " + test.name) + '><span class="r5-link-title">' +
-      R.esc(test.name) + '</span><span class="r5-link-status r5-row-status">' +
+    return subject.tests.map((test, i) =>
+      '<li><a href="#" aria-label="' + R.esc(subject.name) + ' · Test ' + (i + 1) + ' · ' +
+      (test.score == null ? "Not taken" : test.score + "%") + '"' + R.go("The practice test: " + test.name) + '><span class="r5-link-title">' +
+      'Test ' + (i + 1) + '</span><span class="r5-link-status r5-row-status">' +
       (test.score == null ? "Not taken" : test.score + "%") + '</span></a></li>').join("");
   }
 
@@ -379,5 +394,53 @@
         '<div class="r5-subjects">' + rows(m.skipped) + '</div>' : '') + '</section>';
   }
 
-  window.R5Patrick = { layout, page, greeting, studyGuide, completion, todayLessons, course, progressLessons };
+  // Keep the focus on one action. The side panel is a short preview of the
+  // current subject, not a second catalog or a mandatory course-wide target.
+  function studyNext(m, R, o, action, arrow) {
+    const next = m.next;
+    const subject = next?.sec;
+    const eyebrow = subject?.intro && !next.idx ? 'Start here' : subject ? subject.name : o.meta;
+    const icon = '<img width="24" height="24" alt="" src="assets/' + R.esc(R.secById(m.secs, o.id).icon) + '">';
+    const meta = next ? 'Lesson ' + (next.idx + 1) + ' of ' + subject.total +
+      (o.video ? ' · Video' : ' · 40 questions') : '';
+    const side = subject ? nearbyLessons(subject, next.idx, R) : '';
+    return '<section class="pr-next r6-next" aria-label="Your next step"><div class="r6-main">' +
+      '<div class="r6-subject">' + icon + '<span>' + R.esc(eyebrow) + '</span></div>' +
+      '<h2>' + R.esc(o.title) + '</h2>' +
+      (meta ? '<p class="pr-meta">' + meta + '</p>' : '') +
+      (o.note ? '<p class="pr-note">' + R.esc(o.note) + '</p>' : '') +
+      (o.why ? '<p class="r6-reason">' + R.esc(o.why) + R.tag() + '</p>' : '') +
+      (o.today ? '<p class="r6-pace">' + R.esc(o.today) + (o.why ? '' : R.tag()) + '</p>' : '') +
+      '<a href="#" class="pr-go"' + action + '>' + R.esc(o.btn) + arrow + '</a></div>' + side + '</section>';
+  }
+
+  function nearbyLessons(subject, index, R) {
+    const upcoming = subject.lessons.map((title, i) => ({ title, i }))
+      .filter(({ i }) => i !== index && !subject.completed[i]).slice(0, 2);
+    const other = upcoming.length ? upcoming : subject.lessons.map((title, i) => ({ title, i }))
+      .filter(({ i }) => i !== index && subject.completed[i]).slice(-2);
+    if (!other.length) return '';
+    const items = other.map(({ title, i }) => '<li><a href="#"' + R.go('The lesson page: ' + title) +
+      ' data-lesson-subject="' + R.esc(subject.id) + '"><span class="r6-index">' + (i + 1) +
+      '</span><span>' + R.esc(title) + '</span>' + chevron + '</a></li>').join('');
+    return '<div class="r6-nearby"><h3>' + (upcoming.length ? 'Coming up' : 'Review past lessons') +
+      '</h3><ul>' + items + '</ul><button type="button" data-subj="' + R.esc(subject.id) +
+      '">All ' + subject.total + ' lessons in this section' + chevron + '</button></div>';
+  }
+
+  function diagnostic(m, R) {
+    const rows = m.secs.filter(s => !s.intro && m.S.diag[s.id] != null).map(s =>
+      '<li><button type="button" data-subj="' + R.esc(s.id) + '" aria-label="Browse ' + R.esc(s.name) +
+      ' lessons, ' + m.S.diag[s.id] + ' of 5 correct"><img src="assets/' + R.esc(s.icon) +
+      '" alt="" width="24" height="24"><span>' + R.esc(s.name) +
+      (s.picked ? '' : '<small>Outside your exam plan</small>') + '</span><strong>' +
+      m.S.diag[s.id] + ' of 5</strong>' + chevron + '</button></li>').join('');
+    return '<section class="r4-page r6-diagnostic"><button type="button" class="r3-lv-back" data-view="home">' + R.esc(window.R4V.backLabel) + '</button>' +
+      '<h1 class="r4-page-title">Diagnostic Test results</h1><p class="r4-page-lead"><strong>' +
+      m.diagScore + '%</strong> · ' + Math.round(m.diagScore * .4) + ' of 40 correct</p>' +
+      '<p>Choose a subject to review its lessons. Focus on the subjects your school requires.</p>' +
+      '<ul>' + rows + '</ul></section>';
+  }
+
+  window.R5Patrick = { layout, page, greeting, studyGuide, completion, todayLessons, course, progressLessons, studyNext, diagnostic, lessonGroup };
 })();

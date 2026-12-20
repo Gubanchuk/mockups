@@ -1,6 +1,6 @@
 // Version «Course map» (YBG-1877): Khan Academy's course page made into Home. Every lesson is a square in the row of its subject,
 // so the whole course, where the student is and what comes next are one picture. The rows replace the left menu of the live page
-// (full subject names with counts); the practice tests close each row, the diagnostic quiz is the last square of the intro.
+// (full subject names with counts); the practice tests close each row, the diagnostic test is the last square of the intro.
 // UX-fixes copy of r4-map.js (ux-review, 24.10.2026): Home in the menu, the plan in one line, a shorter legend, two doors on new answers.
 (function () {
   var patrick = window.R5Patrick;
@@ -83,8 +83,8 @@
       return m.next ? '<p class="mp-goal is-empty"><a href="#" data-view="settings">Choose your exam subjects</a> to build a study plan.' + R.tag() + '</p>' : '';
     }
     if (!S.exam) return '<p class="mp-goal is-empty"><a href="#" data-view="settings">Add your exam date</a> and the map marks the lessons to do each day.' + R.tag() + '</p>';
-    var st = m.left === 0 ? 'Lessons done' : p && p.warn ? 'Behind' : 'On track';
-    return '<p class="mp-goal"><span class="mp-goal-d"><b>' + S.exam.days + '</b> days to your exam</span><span class="mp-sep" aria-hidden="true"></span>' +
+    var st = m.left === 0 ? 'Lessons done' : p && p.warn ? 'Tight schedule' : 'On track';
+    return '<p class="mp-goal"><span class="mp-goal-d"><b>' + S.exam.days + '</b>' + (S.exam.days === 1 ? ' day' : ' days') + ' to your exam</span><span class="mp-sep" aria-hidden="true"></span>' +
       '<span>' + S.exam.long + '</span>' +
       '<span class="mp-state' + (p && p.warn ? ' is-warn' : '') + '">' + st + '</span><a href="#" class="mp-edit" data-view="settings">Change</a>' + R.tag() + '</p>';
   }
@@ -95,16 +95,20 @@
     var lowest = m.nf && m.allLessonsDone && !nextTest && review.lowestPracticeResult(m);
     if (m.next && (patrick || S.done !== 'all')) {
       var s = m.next.sec, diag = s.intro && m.next.idx === 3;
-      o.id = s.id; o.title = diag ? 'Diagnostic quiz' : m.next.title;
-      o.meta = 'Up next in ' + (s.intro ? 'the intro section' : s.name) + ' · lesson ' + (m.next.idx + 1) + ' of ' + s.total + (diag ? ' · 40 questions' : ' · video 6–9 min');
-      o.btn = m.done === 0 ? (patrick ? 'Start the introduction' : 'Start here') : diag ? 'Take the diagnostic quiz' : 'Continue lesson';
+      o.id = s.id; o.title = m.next.title;
+      o.meta = (s.intro && !m.next.idx ? '' : s.name + ' · ') + 'Lesson ' + (m.next.idx + 1) + ' of ' + s.total + (diag ? ' · 40 questions' : ' · Video');
+      o.btn = m.done === 0 ? (patrick ? 'Start the introduction' : 'Start here') : diag ? 'Open diagnostic test' : 'Continue lesson';
       o.where = 'The lesson page: ' + m.next.title;
       o.lessonSubject = s.id;
-      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic quiz: ' + s.diag + ' of 5 correct in ' + s.name;
+      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic Test · ' + s.diag + ' of 5 correct';
       if (!patrick) {
         var p = m.nf ? R.pace(m) : null;
         if (p && p.perDay) o.today = 'Today: ' + R.plural(p.perDay, 'lesson') + ', marked on the map';
       }
+    } else if (patrick && m.nf && m.allLessonsDone && !m.myTests.length) {
+      o.id = 'introduction'; o.test = true; o.title = 'Final test';
+      o.meta = 'You’ve finished the lessons in your plan.';
+      o.btn = S.finalScore == null ? 'Open final test' : 'See final test result'; o.view = 'final';
     } else if (nextTest) {
       var t = nextTest; o.id = t.sec.id; o.title = t.name; o.test = true;
       o.meta = 'Lessons complete · Up next in ' + t.sec.name + ' · ' + t.q + ' questions';
@@ -137,7 +141,7 @@
     var cur = m.next && m.S.done !== 'all' && m.next.sec === s ? m.next.idx : -1;
     var sqs = s.lessons.map(function (l, i) {
       var quiz = s.intro && i === 3, cls = i < s.done ? 'is-done' : i === cur ? 'is-next' : today[s.id + ':' + i] ? 'is-today' : '';
-      var label = (quiz ? 'Diagnostic quiz' : 'Lesson ' + (i + 1) + ': ' + l) + (i < s.done ? ', done' : i === cur ? ', up next' : today[s.id + ':' + i] ? ', for today' : '');
+      var label = (quiz ? 'Diagnostic Test' : 'Lesson ' + (i + 1) + ': ' + l) + (i < s.done ? ', done' : i === cur ? ', up next' : today[s.id + ':' + i] ? ', for today' : '');
       return '<a href="#" class="mp-sq ' + cls + (quiz ? ' is-quiz' : '') + '" title="' + R.esc(label) + '" aria-label="' + R.esc(label) + '"' + R.go('The lesson page: ' + l) + '>' + (quiz ? I.bolt : '') + '</a>';
     }).join('');
     var tests = s.tests.map(function (t, i) {
@@ -148,14 +152,14 @@
         '" title="' + R.esc(label) + '" aria-label="' + R.esc(label) + '"' + R.go('The practice test: ' + t.name) + '>' + I.star +
         (t.score == null ? '' : '<span>' + t.score + '%</span>') + '</a>';
     }).join('');
-    if (s.intro && m.diagScore != null) tests = '<span class="mp-t is-diag" role="img" aria-label="Diagnostic quiz: ' + m.diagScore +
+    if (s.intro && m.diagScore != null) tests = '<span class="mp-t is-diag" role="img" aria-label="Diagnostic Test: ' + m.diagScore +
       '%">' + I.bolt + '<span>' + m.diagScore + '%</span></span>';
     var weak = m.nf && s.picked && s.diag != null && s.diag <= 2;
     return '<li class="mp-row' + (cur > -1 ? ' is-cur' : '') + (s.done >= s.total ? ' is-done' : '') + '">' +
       // The subject name opens its lessons by name; the arrow says so on a phone too, where squares show no names
       '<a href="#" class="mp-name" data-subj="' + s.id + '" aria-label="' + R.esc(s.name + ', see its lessons') + '">' + sic(s.id, 'mp-sic') + '<span class="mp-name-t"><b>' + s.name + '</b><small>' + s.done + ' of ' + s.total + ' lessons complete</small></span><span class="mp-name-go">' + I.right + '</span></a>' +
       '<div class="mp-cells"><span class="mp-sqs">' + sqs + '</span>' + (tests ? '<span class="mp-tests">' + tests + '</span>' : '') + '</div>' +
-      (weak ? '<p class="mp-flag">Diagnostic quiz: ' + s.diag + ' of 5 correct' + R.tag() + '</p>' : '') + '</li>';
+      (weak ? '<p class="mp-flag">Diagnostic Test: ' + s.diag + ' of 5 correct' + R.tag() + '</p>' : '') + '</li>';
   }
 
   // Only the signs a student cannot read without help: an empty square is plainly "not started", and test scores carry their own words
@@ -163,7 +167,7 @@
     var items = [['is-done', 'Lesson complete'], ['is-next', 'Up next']];
     if (Object.keys(today).length) items.push(['is-today', 'Today']);
     return '<ul class="mp-legend">' + items.map(function (k) { return '<li><i class="mp-sq ' + k[0] + '"></i>' + k[1] + '</li>'; }).join('') +
-      '<li><i class="mp-sq is-quiz">' + I.bolt + '</i>Diagnostic quiz</li><li><i class="mp-t is-none">' + I.star + '</i>Practice test</li></ul>';
+      '<li><i class="mp-sq is-quiz">' + I.bolt + '</i>Diagnostic Test</li><li><i class="mp-t is-none">' + I.star + '</i>Practice test</li></ul>';
   }
 
   function map(m, R) {
@@ -202,12 +206,15 @@
     lessonPage: true,
     // Claire AI takes this version's colours
     root: 'mp',
+    homeName: 'Course Map',
+    backLabel: 'Back to Course Map',
     // Questions show as comment threads with avatars (see chatItem in r4-core.js)
     chatQA: true,
     render: function (m, phone) {
       var R = window.R4, v = R.state.view;
       if (v === 'setup') return '<div class="mp is-setup' + (phone ? ' is-phone' : '') + '"><header class="mp-top"><span class="mp-logo"><img src="assets/a2-logo.png" alt="Your Best Grade, HESI A2 MasterClass"></span></header>' + R.setupView(m, true) + '</div>';
       if (v === 'settings') return page(m, phone, R, R.settingsView(m));
+      if (v === 'diagnostic' && patrick && m.S.diag) return page(m, phone, R, patrick.diagnostic(m, R));
       if (v === 'lessons' && !patrick) return page(m, phone, R, R.lessonsView(m));
       if (v === 'lesson') return page(m, phone, R, R.lessonView(m));
       var review = window.R4Review;

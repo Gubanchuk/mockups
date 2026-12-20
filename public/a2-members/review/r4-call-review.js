@@ -17,7 +17,7 @@
       return t.sec.tests.every(function (test) { return test.score == null; });
     }) || untaken[0];
     if (!next) return null;
-    var reason = weak ? 'Diagnostic quiz: ' + weak.sec.diag + ' of 5 correct. ' : '';
+    var reason = weak ? 'Diagnostic Test: ' + weak.sec.diag + ' of 5 correct. ' : '';
     return Object.assign({ reason: reason + 'Practice test not taken yet.' }, next);
   }
 
@@ -49,6 +49,8 @@
 
   function finalCourseLink(m, R) {
     if (!m.nf) return '';
+    // When the plan has no practice tests, the primary action already opens the final.
+    if (window.R4V.patrickReview && m.allLessonsDone && !m.myTests.length) return '';
     var ready = m.allLessonsDone;
     var action = ready ? finalAction(m) : window.R4V.patrickReview && needsExamSubjects(m) ? finalSettingsAction() : '';
     return '<section class="review-final-entry"><div><h2>Final test' + R.tag() + '</h2><p>' +
@@ -85,10 +87,12 @@
     return '<section class="review-progress" aria-label="What each result measures">' + lessons +
       '<div class="review-metric"><h2>Lesson quizzes</h2><p class="review-metric-label">' + (quiz == null ? 'No answers yet' : quiz + '% correct') + '</p><p>' +
       (stats ? stats.right + ' correct out of ' + stats.answered + ' lesson questions answered.' : 'Your score is based on the lesson questions you answer.') + '</p></div>' +
-      '<div class="review-metric"><h2>Diagnostic quiz</h2><p class="review-metric-label">' + (diag == null ? 'Not taken' : diag + '% correct') + '</p><p>' +
-      (diag == null ? 'The quiz at the end of the intro has 40 questions.' : Math.round(diag / 100 * 40) + ' correct out of 40 diagnostic questions.') + '</p></div>' +
+      '<div class="review-metric"><h2>Diagnostic Test</h2><p class="review-metric-label">' + (diag == null ? 'Not taken' : diag + '% correct') + '</p><p>' +
+      (diag == null ? 'The diagnostic test at the end of the introduction has 40 questions.' : Math.round(diag / 100 * 40) + ' correct out of 40 diagnostic questions.') + '</p>' +
+      (review && diag != null ? '<a href="#" class="r6-results" data-view="diagnostic">Results by subject</a>' : '') + '</div>' +
       '<div class="review-metric"><h2>Practice tests</h2><p class="review-metric-label">' +
-      (review ? practiceInventory(m) : m.taken.length + ' of ' + m.myTests.length + ' taken') + '</p><p>See the result for each test below.</p></div>' +
+      (review ? practiceInventory(m) : m.taken.length + ' of ' + m.myTests.length + ' taken') + '</p>' +
+      (m.myTests.length ? '<p>See the result for each test below.</p>' : '<a href="#" class="r6-results" data-view="settings">Review exam subjects</a>') + '</div>' +
       finalResult(m, R, includeLessons !== false) + '</section>';
   }
 
@@ -110,7 +114,7 @@
   }
 
   function commentState(key) {
-    if (!discussion[key]) discussion[key] = { sort: 'activity', topic: '', query: '', open: null, replies: {} };
+    if (!discussion[key]) discussion[key] = { sort: 'activity', topic: '', query: '', open: null, replies: {}, drafts: {} };
     return discussion[key];
   }
 
@@ -134,7 +138,7 @@
     var controls = actions ? '<div class="review-thread-controls"><button class="review-text-btn" type="button" data-review-reply="' +
       c.id + '" aria-expanded="' + compose + '">' + (compose ? 'Cancel reply' : 'Reply') + '</button>' +
       (compose ? '<form class="review-reply" data-review-reply-form="' + c.id + '">' +
-        '<label>Your reply<textarea name="reply" rows="3" maxlength="1000" required></textarea></label>' +
+        '<label>Your reply<textarea name="reply" rows="3" maxlength="1000" required>' + R.esc(cs.drafts[c.id] || '') + '</textarea></label>' +
         '<button type="submit" class="r4-btn">Post reply</button></form>' : '') + '</div>' : '';
     return '<li class="r4-th review-thread"><a href="#" class="r4-th-l"' + R.go('The lesson page: ' + c.lesson) +
       '>' + R.esc(c.lesson) + '</a><div class="r4-th-msgs">' + message(c.who, c.time, c.text, R) + response +
@@ -157,7 +161,7 @@
       (open ? 'Show fewer' : 'Show ' + more + ' more') + CHEVRON + '</button>' : '';
     var wasRead = m.nf && R.state.read[m.key] && list.some(function (c) { return c.reply && c.reply.unread; });
     var read = fresh || wasRead ? '<button type="button" class="review-text-btn" data-read' +
-      (wasRead ? ' aria-disabled="true" aria-label="All comments marked as read"' : '') + '>Mark all as read</button>' : '';
+      (wasRead ? ' aria-disabled="true">All caught up' : '>Mark all as read') + '</button>' : '';
     var visible = list.slice(0, open ? 1 + more : 1);
     return '<section class="review-comments" aria-label="Recent comments"><header class="review-comments-head"><h2>Recent comments</h2>' +
       (fresh ? '<span class="review-new-replies">' + R.plural(fresh, 'new reply', 'new replies') + '</span>' : '') + '</header>' +
@@ -167,9 +171,10 @@
   }
 
   function commentsView(m, R) {
-    var cs = commentState(m.key), list = orderedThreads(m, cs.sort);
+    var cs = commentState(m.key), list = orderedThreads(m, m.nf ? cs.sort : 'activity');
     var query = cs.query.toLowerCase();
     var shown = list.filter(function (c) {
+      if (!m.nf) return true;
       var reply = c.reply ? c.reply.name + ' ' + c.reply.text : '';
       var text = [c.lesson, c.who, c.text, reply].concat(cs.replies[c.id] || []).join(' ').toLowerCase();
       return (!cs.topic || R.commentTopic(c.lesson) === cs.topic) && (!query || text.includes(query));
@@ -206,22 +211,48 @@
     return list.map(function (c) { return thread(c, m, R, true); }).join('');
   }
 
+  function lessonHeader(section, index, R) {
+    var labels = section.lessons;
+    var subject = R.esc(section.id);
+    var home = window.R4V.homeName;
+    var fromSubject = history.state?.patrickLessonOrigin === section.id;
+    function step(i, direction, text) {
+      if (!labels[i]) return '';
+      var accessible = R.esc(text + ' · ' + labels[i]);
+      return '<a href="#" class="r4-ls-' + direction + '" data-lesson-subject="' + subject + '"' +
+        R.go('The lesson page: ' + section.lessons[i]) + ' aria-label="' + accessible + '" title="' + accessible + '">' + text + '</a>';
+    }
+    return '<nav class="r4-ls-crumbs" aria-label="Lesson navigation">' +
+      '<a href="#" data-view="home">' + R.esc(home) + '</a><span aria-hidden="true">/</span>' +
+      '<a href="#" data-lsec="' + subject + '">' + (fromSubject ? 'Back to ' : '') + R.esc(section.name) + '</a></nav>' +
+      '<div class="r6-lesson-info"><span>Lesson ' + (index + 1) + ' of ' + labels.length + '</span>' +
+      window.R5Patrick.lessonGroup(section, index) +
+      (section.completed[index] ? '<span class="r6-complete">Completed</span>' : '') +
+      (section.picked ? '' : '<span>Outside your exam plan</span>') + '</div>' +
+      '<div class="r4-ls-head"><h1 class="r4-ls-title">' + R.esc(labels[index]) + '</h1>' +
+      '<div class="r4-ls-steps">' + step(index - 1, 'prev', 'Previous lesson') +
+      step(index + 1, 'next', 'Next lesson') + '</div></div>';
+  }
+
   function lessonPreview(m, title, R) {
     var patrick = window.R4V.patrickReview;
     var linked = patrick ? R.secById(m.secs, R.state.lessonSubject) : null;
     var section = linked?.lessons.includes(title) ? linked : R.secById(m.secs, R.commentTopic(title));
-    var fromSubject = patrick && history.state?.patrickLessonOrigin === section.id;
-    var back = fromSubject ? ' data-lsec="' + R.esc(section.id) + '">Back to ' + R.esc(section.name) :
-      ' data-view="home">' + (window.R4V.backLabel || 'Back to Home');
-    return '<section class="r4-page"><button type="button" class="r3-lv-back"' + back +
-      '</button><h1 class="r4-page-title">' + R.esc(title) + '</h1><p class="r4-page-lead">' + R.esc(section.name) +
-      ' · Lesson preview</p>' +
-      '<p class="r4-qa-empty">The video and questions are available in the course.</p>' +
-      (patrick ? '<div class="review-lesson-actions">' + R.lessonCompletion(m, title) + '</div>' : '') +
-      '<section class="review-lesson-comments"><h2>Comments</h2><ul class="r4-qa-list is-chat">' + lessonComments(m, title, R) + '</ul></section></section>';
+    var comments = lessonComments(m, title, R);
+    var index = section.lessons.indexOf(title);
+    var diagnostic = section.intro && index === 3;
+    var header = patrick && index >= 0 ? lessonHeader(section, index, R) :
+      '<button type="button" class="r3-lv-back" data-view="home">' + (window.R4V.backLabel || 'Back to Home') +
+      '</button><h1 class="r4-page-title">' + R.esc(title) + '</h1>';
+    return '<section class="r4-page r6-preview">' + header +
+      '<div class="r6-preview-body"><strong>' + (diagnostic ? '40 questions · 5 per subject' : 'Lesson preview') + '</strong>' +
+      '<p>' + (diagnostic ? 'Allow about 40 minutes for the test. Marking this lesson complete only updates your lesson progress.' : 'Lesson materials and questions are available in the full course.') + '</p>' +
+      (patrick ? R.lessonCompletion(m, title) : '') + '</div>' +
+      (comments ? '<section class="review-lesson-comments"><h2>Comments</h2><ul class="r4-qa-list is-chat">' + comments + '</ul></section>' : '') + '</section>';
   }
 
   function practiceInventory(m) {
+    if (!m.myTests.length) return 'No practice tests for your selected subjects';
     return m.taken.length + ' of ' + m.myTests.length + ' taken' + (m.chosen ? ' in your plan' : '');
   }
 
@@ -231,16 +262,23 @@
     var test = section && section.tests.find(function (t) { return t.name === R.state.testTitle; });
     if (test) return '<section class="r4-page"><button type="button" class="r3-lv-back"' +
       (patrick ? ' data-practice-back>' + R.esc(R.practiceBackLabel()) : ' data-view="practice">Back to Practice tests') + '</button>' +
-      '<h1 class="r4-page-title">' + R.esc(test.name) + '</h1><p class="r4-page-lead">' + R.esc(section.name) +
-      ' · ' + R.plural(test.q, 'question') + '</p><p class="r4-qa-empty">' +
-      (test.score == null ? 'Not taken yet.' : 'Best practice score: ' + test.score + '%.') + ' This is a preview of the practice test destination.</p></section>';
+      '<h1 class="r4-page-title">' + R.esc(section.name) + ' · Practice test ' + (section.tests.indexOf(test) + 1) +
+      '</h1><p class="r4-page-lead">' + R.plural(test.q, 'question') +
+      (section.picked ? '' : ' · Outside your exam plan') + '</p><div class="r6-preview-body"><strong>' +
+      (test.score == null ? 'Not taken' : 'Best score · ' + test.score + '%') +
+      '</strong><p>This is a preview. Practice questions are available in the full course.</p></div></section>';
     var subjects = m.mine.filter(function (s) { return s.tests.length; });
+    var empty = !subjects.length && m.chosen;
+    if (empty) subjects = m.skipped.filter(function (s) { return s.tests.length; });
     return '<section class="r4-page"><button type="button" class="r3-lv-back" data-view="home">' + (window.R4V.backLabel || 'Back to Home') +
       '</button><h1 class="r4-page-title">Practice tests</h1><p class="r4-page-lead">' +
       (patrick ? practiceInventory(m) : m.taken.length + ' of ' + m.myTests.length + ' taken in your plan') + '.</p>' +
+      (empty ? '<a href="#" class="r6-results" data-view="settings">Review exam subjects</a>' +
+        '<h2 class="r6-outside">Outside your exam plan</h2><p>You can try these tests without changing your plan.</p>' : '') +
       subjects.map(function (s) {
         return '<section class="review-practice-subject"><h2>' + R.esc(s.name) + '</h2><ul>' + s.tests.map(function (t, i) {
-          return '<li><a href="#"' + R.go('The practice test: ' + t.name) + '><span>Test ' + (i + 1) + '</span><span>' +
+          return '<li><a href="#" aria-label="' + R.esc(s.name) + ' · Test ' + (i + 1) + ' · ' +
+            (t.score == null ? 'Not taken' : t.score + '%') + '"' + R.go('The practice test: ' + t.name) + '><span>Test ' + (i + 1) + '</span><span>' +
             (t.score == null ? 'Not taken' : t.score + '%') + '</span>' + ARROW + '</a></li>';
         }).join('') + '</ul></section>';
       }).join('') + '</section>';
@@ -271,6 +309,12 @@
   }
 
   function onClick(e, R) {
+    if (e.target.closest('.review-comments-all')) {
+      var filters = commentState(R.state.state);
+      filters.query = filters.topic = '';
+      filters.open = null;
+      return false; // Continue to the normal questions view.
+    }
     var plan = e.target.closest('[data-plan]');
     if (plan) {
       var o = R.state.open[R.state.state];
@@ -295,6 +339,7 @@
     var reply = e.target.closest('[data-review-reply]');
     if (!reply) return false;
     var id = reply.getAttribute('data-review-reply'), cs = commentState(R.state.state);
+    if (cs.open === id) delete cs.drafts[id];
     cs.open = cs.open === id ? null : id;
     renderAndFocus(R, reply, cs.open ? '[data-review-reply-form="' + id + '"] textarea' : '[data-review-reply="' + id + '"]');
     return true;
@@ -324,10 +369,16 @@
     var value = form.elements.reply.value.trim();
     if (!value) { form.elements.reply.focus(); return true; }
     (cs.replies[id] || (cs.replies[id] = [])).push(value);
+    delete cs.drafts[id];
     cs.open = null;
     renderAndFocus(R, form, '[data-review-reply="' + id + '"]');
     return true;
   }
+
+  document.getElementById('stage').addEventListener('input', function (e) {
+    var form = e.target.closest('[data-review-reply-form]');
+    if (form) commentState(window.R4.state.state).drafts[form.dataset.reviewReplyForm] = e.target.value;
+  });
 
   function onChange(e, R) {
     var target = e.target;
@@ -341,7 +392,7 @@
   window.R4Review = {
     practiceNext: practiceNext, lowestPracticeResult: lowestPracticeResult, practiceInventory: practiceInventory, needsExamSubjects: needsExamSubjects,
     finalView: finalView, finalCourseLink: finalCourseLink, progressSummary: progressSummary, recentComments: recentComments, commentsView: commentsView,
-    lessonPreview: lessonPreview, lessonComments: lessonComments, practiceView: practiceView, aiAction: aiAction,
+    lessonHeader: lessonHeader, lessonPreview: lessonPreview, lessonComments: lessonComments, practiceView: practiceView, aiAction: aiAction,
     onClick: onClick, onSubmit: onSubmit, onChange: onChange
   };
 })();

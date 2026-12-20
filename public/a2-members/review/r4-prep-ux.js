@@ -57,24 +57,29 @@
       '<button type="button" class="pr-plan-tg" data-plan aria-expanded="' + open + '">' + (open ? 'Hide the plan' : 'See the plan') + I.chev + '</button></div>' + steps + '</div>';
   }
 
-  // The next step: a lesson with its video, the diagnostic quiz when it is next, or a practice test once the lessons are done
+  // The next step: a lesson with its video, the diagnostic test when it is next, or a practice test once the lessons are done
   function upNext(m, R) {
     var S = m.S, o = { video: true }, review = window.R4Review;
     var nextTest = m.nf && (!patrick || m.allLessonsDone) && review.practiceNext(m);
     var lowest = m.nf && m.allLessonsDone && !nextTest && review.lowestPracticeResult(m);
     if (m.next && (patrick || S.done !== 'all')) {
       var s = m.next.sec, diag = s.intro && m.next.idx === 3;
-      o.id = s.id; o.title = diag ? 'Diagnostic quiz' : m.next.title; o.video = !diag;
+      o.id = s.id; o.title = m.next.title; o.video = !diag;
       o.meta = (s.intro ? 'Intro section' : s.name) + ' · lesson ' + (m.next.idx + 1) + ' of ' + s.total;
       o.chip = diag ? '40 questions' : '6–9 min';
-      o.btn = m.done === 0 ? (patrick ? 'Start the introduction' : 'Start here') : diag ? 'Take the quiz' : 'Continue lesson';
+      o.btn = m.done === 0 ? (patrick ? 'Start the introduction' : 'Start here') : diag ? 'Open diagnostic test' : 'Continue lesson';
       o.where = 'The lesson page: ' + m.next.title;
       o.lessonSubject = s.id;
       if (diag) o.note = 'Shows where you\'re strong and where you can grow.';
       if (patrick && !m.nf && m.done === 0) o.note = 'After the introduction, study the subjects your school requires.';
-      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'A weak spot on your diagnostic quiz';
+      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic Test · ' + s.diag + ' of 5 correct';
       var p = m.nf ? R.pace(m) : null;
-      if (p && p.perDay) o.today = 'Today: ' + R.plural(p.perDay, 'lesson') + (p.warn ? ' to catch up' : ' to stay on track');
+      if (p && p.tight) o.today = p.text;
+      else if (p && p.perDay) o.today = 'Daily goal · ' + R.plural(p.perDay, 'lesson');
+    } else if (patrick && m.nf && m.allLessonsDone && !m.myTests.length) {
+      o.id = 'introduction'; o.video = false; o.title = 'Final test';
+      o.meta = 'You’ve finished the lessons in your plan.';
+      o.btn = S.finalScore == null ? 'Open final test' : 'See final test result'; o.view = 'final';
     } else if (nextTest) {
       var t = nextTest; o.id = t.sec.id; o.title = t.name; o.video = false; o.chip = t.q + ' questions';
       o.meta = 'Up next in ' + t.sec.name; o.why = t.reason;
@@ -99,7 +104,8 @@
       : '<div class="pr-prog"><p class="pr-prog-t"><span><b>' + m.done + '</b> of ' + m.total + ' lessons' + (m.chosen ? ' in your plan' : '') + '</span>' + all + '</p><span class="pr-bar"><i style="width:' + pct.toFixed(1) + '%"></i></span></div>';
     var action = o.subject ? ' data-subj="' + o.subject + '"' : o.view ? ' data-view="' + o.view + '"' : R.go(o.where);
     if (patrick && o.lessonSubject) action += ' data-lesson-subject="' + R.esc(o.lessonSubject) + '"';
-    var frame = patrick ? '<div class="pr-frame pr-preview-art" aria-hidden="true">' + maskIcon(o.id, 'pr-frame-ic') + '</div>' :
+    if (patrick) return patrick.studyNext(m, R, o, action, I.arrow);
+    var frame =
       '<a href="#" class="pr-frame' + (o.video ? '' : ' is-quiz') + '"' + action + ' aria-label="' + R.esc(o.subject ? o.title : o.btn + ': ' + o.title) + '">' +
       maskIcon(o.id, 'pr-frame-ic') + (o.video ? '<span class="pr-play">' + I.play + '</span>' : '<span class="pr-play is-q">' + I.tests + '</span>') +
       '<span class="pr-chip">' + o.chip + '</span></a>';
@@ -118,16 +124,16 @@
   function modes(m, R) {
     var rows = [];
     if (m.diagScore == null) {
-      rows.push(['quiz', 'Diagnostic quiz', '40 questions at the end of the intro section, about 40 minutes',
-        R.go('The lesson page: Diagnostic Test') + (patrick ? ' data-lesson-subject="introduction"' : ''), 'Take it']);
+      rows.push(['quiz', 'Diagnostic Test', '40 questions · About 40 minutes',
+        R.go('The lesson page: Diagnostic Test') + (patrick ? ' data-lesson-subject="introduction"' : ''), 'Open test']);
     } else {
       var weak = m.nf ? m.weak.filter(function (s) { return s && s.picked; }) : [];
-      rows.push(['quiz', 'Diagnostic quiz', 'You scored ' + m.diagScore + '%' + (weak.length ? '. ' + (weak.length > 1 ? weak.length + ' subjects need' : weak[0].name + ' needs') + ' more work' : ''),
-        m.nf ? ' data-view="progress"' : R.go('The Score Report of your diagnostic quiz'), 'See results']);
+      rows.push(['quiz', 'Diagnostic Test', 'You scored ' + m.diagScore + '%' + (weak.length ? '. ' + (weak.length > 1 ? weak.length + ' subjects need' : weak[0].name + ' needs') + ' more work' : ''),
+        patrick ? ' data-view="diagnostic"' : m.nf ? ' data-view="progress"' : R.go('The Score Report of your diagnostic test'), 'See results']);
     }
     var n = m.myTests.length, taken = m.taken.length;
     rows.push(['tests', 'Practice tests', patrick ?
-      (taken ? window.R4Review.practiceInventory(m) : n + ' tests ' + (m.chosen ? 'in your plan' : 'by subject')) :
+      (!n ? 'Browse tests outside your exam plan' : taken ? window.R4Review.practiceInventory(m) : n + ' tests ' + (m.chosen ? 'in your plan' : 'by subject')) :
       (taken ? taken + ' of ' + n + ' taken' : n + ' tests, one or two for each subject'),
       R.go('The Practice tests page (/a2/practice_tests)'), 'Open']);
     return '<section class="pr-modes" aria-label="Practice"><h2>Practice</h2><ul>' + rows.map(function (r) {
@@ -144,10 +150,11 @@
       return '<a href="#" class="pr-goal is-empty" data-view="settings"><span>Choose your exam subjects to build a study plan.</span>' + R.tag() + I.right + '</a>';
     }
     if (!S.exam) {
-      return '<a href="#" class="pr-goal is-empty" data-view="settings"><span>Add your exam date and the score your school needs. Your plan counts the days for you.</span>' + R.tag() + I.right + '</a>';
+      var hint = m.allLessonsDone ? 'Add your exam date to see how many days you have left.' : 'Add your exam date to see how many lessons to study each day.';
+      return '<a href="#" class="pr-goal is-empty" data-view="settings"><span>' + hint + '</span>' + R.tag() + I.right + '</a>';
     }
-    var state = m.left === 0 ? 'Lessons done' : p && p.warn ? 'Behind' : 'On track';
-    return '<div class="pr-goal"><div class="pr-goal-n"><b>' + S.exam.days + '</b><span>days to your exam</span></div>' +
+    var state = m.left === 0 ? 'Lessons done' : p && p.warn ? 'Tight schedule' : 'On track';
+    return '<div class="pr-goal"><div class="pr-goal-n"><b>' + S.exam.days + '</b><span>' + (S.exam.days === 1 ? 'day' : 'days') + ' to your exam</span></div>' +
       '<div class="pr-goal-t"><p>Exam on <b>' + S.exam.long + '</b></p>' +
       (p ? '<p class="pr-goal-p">' + p.text + '</p>' : '') + '</div>' +
       '<span class="pr-state' + (p && p.warn ? ' is-warn' : '') + '">' + state + '</span>' +
@@ -169,7 +176,10 @@
     function row(s) {
       var tests = s.tests.map(function (t, i) {
         var score = t.score == null ? '<span class="pr-muted">Not taken</span>' : '<strong class="pr-score-n">' + t.score + '%</strong>';
-        return '<li' + (subjectColumns && i > 1 ? ' class="pr-test-extra"' : '') + '><span class="pr-test-label">Test ' + (i + 1) + '</span>' + score + '</li>';
+        var result = '<span class="pr-test-label">Test ' + (i + 1) + '</span>' + score;
+        if (patrick) result = '<a class="r6-test-link" href="#"' + R.go('The practice test: ' + t.name) +
+          ' aria-label="' + R.esc(t.name) + ', ' + (t.score == null ? 'not taken' : t.score + '%') + '">' + result + '</a>';
+        return '<li' + (subjectColumns && i > 1 ? ' class="pr-test-extra"' : '') + '>' + result + '</li>';
       }).join('');
       if (subjectColumns && s.tests.length === 1) {
         tests += '<li><span class="pr-test-label">Test 2</span><span class="pr-muted" title="No test available"><span aria-hidden="true">—</span>' +
@@ -243,6 +253,7 @@
         return '<div class="pr is-setup' + (phone ? ' is-phone' : '') + '"><header class="pr-top"><span class="pr-logo"><img src="assets/a2-logo.png" alt="Your Best Grade, HESI A2 MasterClass"></span></header>' + R.setupView(m, true) + '</div>';
       }
       if (v === 'settings') return page(m, phone, R, R.settingsView(m));
+      if (v === 'diagnostic' && patrick && m.S.diag) return page(m, phone, R, patrick.diagnostic(m, R));
       if (v === 'lessons' && !patrick) return page(m, phone, R, R.lessonsView(m));
       if (v === 'lesson') return page(m, phone, R, R.lessonView(m));
       if (v === 'progress') {

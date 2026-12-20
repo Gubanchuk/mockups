@@ -22,7 +22,7 @@
     },
     progress: {
       picks: REQUIRED.concat(['biology', 'anatomy']),
-      exam: { date: 'Nov 28', long: 'November 28', days: 39 }, target: 80,
+      exam: { days: 39 }, target: 80,
       diag: { anatomy: 2, biology: 4, chemistry: 3, critical: 3, grammar: 2, math: 4, reading: 4, vocabulary: 4 },
       done: { introduction: 4, biology: 13, anatomy: 6 },
       tests: { 'DIAGNOSTIC A2 TEST': 65, 'A2 Biology Practice Test': 92 },
@@ -38,7 +38,7 @@
     },
     done: {
       picks: REQUIRED.concat(['biology', 'chemistry', 'anatomy']),
-      exam: { date: 'Nov 6', long: 'November 6', days: 17 }, target: 75,
+      exam: { days: 17 }, target: 75,
       diag: { anatomy: 3, biology: 3, chemistry: 2, critical: 3, grammar: 3, math: 3, reading: 4, vocabulary: 3 },
       done: 'all',
       tests: { 'DIAGNOSTIC A2 TEST': 60,
@@ -66,9 +66,13 @@
     state.setup[k] = k === 'new' ? null : 'done';
   });
 
-  // Mockup "today" is October 20, 2026; exam dates the student enters are counted from it
-  var TODAY = new Date(2026, 9, 20);
+  // Keep the example study intervals, but anchor them to the student's local day.
+  var TODAY = new Date();
+  TODAY.setHours(0, 0, 0, 0);
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  for (const student of Object.values(STATES)) {
+    if (student.exam) student.exam = examFromInput(isoOf(student.exam));
+  }
   function examFromInput(v) {
     var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); if (!p) return null;
     var d = new Date(+p[1], +p[2] - 1, +p[3]);
@@ -88,10 +92,11 @@
   function model(key) {
     var nf = isNew();
     var S = Object.assign({}, STATES[key], nf ? state.examSet[key] : {});
+    // Both designs compare the same student's test history, even without an exam plan.
+    if (V.callReview && key === 'progress') S.tests = Object.assign({}, S.tests, { 'A2 Biology Practice Test 2': 65 });
     if (V.callReview && nf) {
       S.sampleFinalScore = 86;
       S.finalScore = key === 'done' && state.final === 'scored' ? S.sampleFinalScore : null;
-      if (key === 'progress') S.tests = Object.assign({}, S.tests, { 'A2 Biology Practice Test 2': 65 });
       if (key === 'done' && state.practiceComplete) {
         S.tests = Object.assign({}, S.tests, {
           'A2 Chemistry Practice Test 2': 72, 'A2 Reading Comprehension Practice Test': 79,
@@ -186,7 +191,7 @@
   // Claire's game plan, word for word from the live page with the dashes taken out
   var PLAN = {
     intro: { title: 'Start with the intro section', text: "It'll show you how everything works around here." },
-    diagnostic: { title: 'Take a quick diagnostic quiz', text: "See where you're strong and where you can grow." },
+    diagnostic: { title: 'Take the diagnostic test', text: "See where you're strong and where you can grow." },
     lessons: { title: 'Learn a little each day', text: 'Go lesson by lesson, take the short quizzes, and just keep moving. No pressure, no burnout, just steady progress.' },
     final: { title: 'Finish with a final test', text: "Score over 90%, and you're more than ready for the real exam!" }
   };
@@ -264,8 +269,8 @@
     }
     var perDay = Math.max(1, Math.ceil(m.left / S.exam.days));
     var need = Math.ceil(m.left / perDay), spare = S.exam.days - need;
-    if (perDay > 6) return { warn: true, perDay: perDay, text: m.left + " lessons won't fit in " + days(S.exam.days) + '. Start with the subjects where the diagnostic was low.' };
-    var head = perDay + ' lesson' + (perDay > 1 ? 's' : '') + ' a day gets you through by ' + addDays(need);
+    if (perDay > 6) return { warn: true, tight: true, perDay: 0, text: m.left + ' lessons left in ' + days(S.exam.days) + '. Focus on the topics you need most.' };
+    var head = 'Study ' + plural(perDay, 'lesson') + ' a day to finish by ' + addDays(need);
     return { warn: spare < 4, perDay: perDay, text: head + (spare <= 0 ? ', right on exam day. One more a day gives you room.'
       : spare < 4 ? ', only ' + days(spare) + ' before your exam. One more a day gives you room.' : ', ' + days(spare) + ' before your exam.') };
   }
@@ -368,19 +373,19 @@
       (list.length ? '<ul class="r4-qa-list is-page' + (chatOn() ? ' is-chat' : '') + '">' + list.map(qaItem).join('') + '</ul>' : '<p class="r4-qa-empty">' + Q_EMPTY + '</p>') + '</section>';
   }
 
-  // Diagnostic quiz: a real place on Home, because students did not know where it went.
+  // Diagnostic Test: a real place on Home, because students did not know where it went.
   // The quiz, its score and the Score Report are on the site already; naming the weak subjects on Home is new.
   function diagnostic(m) {
     if (m.allLessonsDone) return '';
-    var lesson = go('The lesson page: Diagnostic Test'), report = go('The Score Report of your diagnostic quiz');
+    var lesson = go('The lesson page: Diagnostic Test'), report = go('The Score Report of your diagnostic test');
     if (m.diagScore == null) {
-      return '<section class="r4-dg" aria-label="Diagnostic quiz"><div class="r4-dg-t"><h2>Diagnostic quiz</h2>' +
+      return '<section class="r4-dg" aria-label="Diagnostic Test"><div class="r4-dg-t"><h2>Diagnostic Test</h2>' +
         '<p>A 40-question quiz at the end of the intro section, about 40 minutes. It shows which subjects need more of your time.</p></div>' +
-        '<a href="#" class="r4-btn-2"' + lesson + '>Take the diagnostic quiz</a></section>';
+        '<a href="#" class="r4-btn-2"' + lesson + '>Take the diagnostic test</a></section>';
     }
     var weak = m.nf ? m.weak.filter(function (s) { return s && s.picked; }) : [];
     var weakLine = weak.length ? '<p class="r4-dg-weak">Needs more work: <b>' + weak.map(function (s) { return s.name; }).join('</b> and <b>') + '</b>. You got 2 or fewer of the 5 questions right in ' + (weak.length > 1 ? 'each' : 'it') + '. ' + tag() + '</p>' : '';
-    return '<section class="r4-dg is-taken" aria-label="Diagnostic quiz"><div class="r4-dg-t"><h2>Diagnostic quiz</h2>' +
+    return '<section class="r4-dg is-taken" aria-label="Diagnostic Test"><div class="r4-dg-t"><h2>Diagnostic Test</h2>' +
       '<p>You scored <b>' + m.diagScore + '%</b>.' + (m.nf ? '' : ' The Score Report shows how you did in each subject.') + '</p>' + weakLine + '</div>' +
       '<a href="#" class="r4-btn-2"' + report + '>See results by subject</a></section>';
   }
@@ -477,6 +482,12 @@
     if (mo < 0) { mo = 11; y--; } else if (mo > 11) { mo = 0; y++; }
     w.insertAdjacentHTML('beforeend', dpPanel(y, mo, sel));
     w.querySelector('[data-dp]').setAttribute('aria-expanded', 'true');
+    if (V.patrickReview) {
+      var pop = w.querySelector('.r4-dp-pop');
+      var frame = w.closest('.scroller');
+      var bottom = frame ? frame.getBoundingClientRect().bottom : window.innerHeight;
+      if (pop.getBoundingClientRect().bottom > bottom) pop.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
   }
   function dpSet(w, iso) {
     w.querySelector('input[name="date"]').value = iso;
@@ -525,9 +536,9 @@
       : 'Practice test scores are measured against it. Without it, against Claire\'s 90%.';
     return '<section class="r4-set" aria-label="Exam settings"><button type="button" class="r3-lv-back" data-view="home">' + backLabel() + '</button>' +
       '<h1 class="r4-set-title">Exam settings ' + tag() + '</h1>' +
-      '<p class="r4-set-lead">Your exam. ' + homeName() + ' counts your plan, the lessons left and the pace from these answers.</p>' +
+      '<p class="r4-set-lead">Choose the subjects your school requires. You can change your plan at any time.</p>' +
       '<form class="r4-set-form" data-form="settings" novalidate>' +
-        '<div class="r4-set-row"><div class="r4-set-l"><h2>Exam date</h2><p>Days left and the pace come from it.</p></div><div class="r4-set-c">' + dateField(S) + '</div></div>' +
+        '<div class="r4-set-row"><div class="r4-set-l"><h2>Exam date</h2><p>See how many lessons to study each day.</p></div><div class="r4-set-c">' + dateField(S) + '</div></div>' +
         '<div class="r4-set-row"><div class="r4-set-l"><h2>Score your school needs</h2><p>' + scoreHelp + '</p></div><div class="r4-set-c">' + scoreField(S) + '</div></div>' +
         '<div class="r4-set-row"><div class="r4-set-l"><h2>Subjects on your exam</h2><p>A subject you take off stays in Lessons, with your progress.</p></div><div class="r4-set-c">' + subjectFields(m, picks) + '</div></div>' +
         '<div class="r4-set-act"><button type="submit" class="r4-btn">Save changes</button><button type="button" class="r4-btn-q" data-view="home">Cancel</button></div>' +
@@ -604,10 +615,10 @@
     }).join('');
     if (V.callReview) com = window.R4Review.lessonComments(m, L.title, api);
     return '<article class="r4-ls" aria-label="Lesson">' +
-      '<nav class="r4-ls-crumbs" aria-label="Breadcrumb"><a href="#" data-view="home">' + homeName() + '</a><span aria-hidden="true">/</span>' +
+      (V.patrickReview ? window.R4Review.lessonHeader(sec, idx, api) : '<nav class="r4-ls-crumbs" aria-label="Breadcrumb"><a href="#" data-view="home">' + homeName() + '</a><span aria-hidden="true">/</span>' +
       '<a href="#" data-lsec="' + sec.id + '">' + sec.name + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(L.title) + '</span></nav>' +
       '<div class="r4-ls-head"><h1 class="r4-ls-title">' + esc(L.title) + '</h1><div class="r4-ls-steps">' +
-      '<a href="#" class="r4-ls-prev"' + go('The lesson page: ' + L.prev) + '>Previous step</a><a href="#" class="r4-ls-next"' + go('The lesson page: ' + L.next) + '>Next step</a></div></div>' +
+      '<a href="#" class="r4-ls-prev"' + go('The lesson page: ' + L.prev) + '>Previous step</a><a href="#" class="r4-ls-next"' + go('The lesson page: ' + L.next) + '>Next step</a></div></div>') +
       '<div class="r4-ls-media"><button type="button" class="r4-ls-video" data-does="Plays the lesson video" aria-label="Play the lesson video">' +
       '<span class="r4-ls-play">' + PLAY_I + '</span><span class="r4-ls-vt">' + esc(L.title) + '</span><span class="r4-ls-vs">Video lesson</span></button>' +
       '<div class="r4-ls-tr" tabindex="0" role="region" aria-label="Transcript">' + L.transcript.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div></div>' +
@@ -709,7 +720,7 @@
       return [
         { id: 'start', q: 'Where do I start?', link: aiLesson(intro.lessons[0], null, intro.id),
           a: ['Start with the intro section: four short lessons. In Orientation Claire explains what is on the exam, and in Design Your Study Plan you set your study time.',
-            'Then take the diagnostic quiz, 40 questions, 5 from each subject. It shows which subjects need more work.'] },
+            'Then take the diagnostic test, 40 questions, 5 from each subject. It shows which subjects need more work.'] },
         { id: 'subjects', q: 'Which subjects will be on my exam?', link: aiLesson(intro.lessons[1], null, intro.id),
           a: ['That depends on your school. Math, Reading Comprehension, Vocabulary and Grammar are on almost every A2 exam. Biology, Chemistry, Anatomy and Physiology and Critical Thinking are up to the school.',
             'Ask your school which tests you take and what score you need.'] },
@@ -728,10 +739,10 @@
       var longest = Math.max.apply(null, m.mine.map(function (s) { return s.total; }));
       out.push({ id: 'weak', q: V.callReview ? 'Which subjects should I review next?' : 'What should I work on most?', link: weak.length ? { label: 'Open Lessons', attrs: ' data-view="lessons"' } : null,
         a: weak.length ? weak.map(function (s) {
-          return '<b>' + s.name + '</b>: ' + S.diag[s.id] + ' of 5 right in the diagnostic quiz. ' + (s.done === 0
+          return '<b>' + s.name + '</b>: ' + S.diag[s.id] + ' of 5 right in the diagnostic test. ' + (s.done === 0
             ? 'You have not started it yet' + (s.total === longest ? ', and with ' + s.total + ' lessons it is your longest subject.' : '.')
             : s.done >= s.total ? 'All its lessons are done, so its practice test comes next.' : 'You have done ' + s.done + ' of ' + s.total + ' lessons.');
-        }) : ['No subject in your diagnostic quiz is under 3 of 5. Keep going lesson by lesson.'] });
+        }) : ['No subject in your diagnostic test is under 3 of 5. Keep going lesson by lesson.'] });
       if (last && AI_QUIZ[last]) out.push({ id: 'quiz', q: 'Quiz me on my last lesson', quiz: AI_QUIZ[last], from: last });
       return out;
     }
@@ -869,14 +880,58 @@
 
   var V = window.R4V;
   var stage = document.getElementById('stage');
+  // Only the sample video lesson renders these fields. Keep drafts per demo
+  // student across rerenders without writing anything to browser storage.
+  var lessonDrafts = new Map();
+  var lessonInputs = '.r4-ls-blank, .r4-ls-ta';
+  stage.addEventListener('input', function (e) {
+    if (!e.target.matches(lessonInputs)) return;
+    var lesson = e.target.closest('.r4-ls');
+    lessonDrafts.set(state.state, Array.from(lesson.querySelectorAll(lessonInputs), function (field) { return field.value; }));
+  });
   var scrolls = [];
-  var narrowReview = V.patrickReview && matchMedia('(max-width: 760px)');
+  // Leave enough space for subject names beside the lesson and test columns.
+  var narrowReview = V.patrickReview && matchMedia('(max-width: 939px)');
   if (V.patrickReview) {
     state.nav = 'left';
     state.picks.new = REQUIRED.slice();
   }
 
+  // The reviewer can resize the preview, fold the sidebar or switch phone frames
+  // while editing. Restore a draft only within this visit to the same form.
+  var renderedPlan = '';
+  var lastPlanFrame = -1;
+  function trackPlan(e) {
+    if (e.target.closest('form[data-form]')) lastPlanFrame = frameIndex(e.target);
+  }
+  stage.addEventListener('focusin', trackPlan);
+  stage.addEventListener('input', trackPlan);
+  function planDraft() {
+    var form = contentFrame(lastPlanFrame).querySelector('form[data-form]');
+    if (!form) return null;
+    return Array.from(form.querySelectorAll('input'), function (el) {
+      return { value: el.value, checked: el.checked, disabled: el.disabled };
+    });
+  }
+  function restorePlan(inputs) {
+    stage.querySelectorAll('form[data-form]').forEach(function (form) {
+      form.querySelectorAll('input').forEach(function (el, i) {
+        if (inputs[i]) Object.assign(el, inputs[i]);
+      });
+      dpSet(form.querySelector('.r4-dp'), form.elements.date.value);
+      form.querySelectorAll('[data-score]').forEach(function (chip) {
+        var active = chip.dataset.score === form.elements.target.value;
+        chip.disabled = form.elements.target.disabled;
+        chip.classList.toggle('is-on', active);
+        chip.setAttribute('aria-pressed', String(active));
+      });
+      form.querySelector('[data-dp]').disabled = form.elements.nodate.checked;
+    });
+  }
   function render() {
+    var plan = ['settings','setup'].includes(state.view) ? state.state + state.view : '';
+    var draft = plan && plan === renderedPlan && planDraft();
+    renderedPlan = plan;
     // Keep phone scroll positions across re-renders
     scrolls = [].map.call(stage.querySelectorAll('.scroller'), function (s) { return s.scrollTop; });
     var m = model(state.state);
@@ -895,6 +950,14 @@
     if (V.patrickReview) stage.querySelectorAll('.r4-ai-layer:not([data-at="laptop"])').forEach(function (layer) {
       layer.previousElementSibling.inert = true;
     });
+    if (draft) restorePlan(draft);
+    var lessonDraft = lessonDrafts.get(state.state);
+    if (lessonDraft) stage.querySelectorAll('.r4-ls').forEach(function (lesson) {
+      lesson.querySelectorAll(lessonInputs).forEach(function (field, index) {
+        field.value = lessonDraft[index] || '';
+      });
+    });
+    if (!stage.querySelectorAll('.scroller')[lastPlanFrame]) lastPlanFrame = -1;
     syncBar();
     if (V.after) V.after(stage, m, api);
     alignTips();
@@ -1034,10 +1097,14 @@
     var lesson = lessonTitle && subject && Array.from(subject.querySelectorAll('[data-lesson-target]')).find(function (link) {
       return link.getAttribute('data-lesson-target') === lessonTitle;
     });
-    (lesson || (subject || catalog).querySelector('summary')).focus();
+    var next = subject?.querySelector('.r5-nav-lesson-with-status > a');
+    var target = lesson || next || (subject || catalog).querySelector('summary');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center', inline: 'nearest' });
   }
 
   function openStudyLessons(frame, id) {
+    if (id) state.open[state.state].navSubjects = {};
     selectLessonMenu(id);
     state.pop = null;
     writeHash();
@@ -1074,8 +1141,9 @@
     var origin = history.state?.patrickPracticeOrigin;
     if (V.patrickReview && ['lessons', 'subject'].includes(origin)) origin = 'home';
     if (origin === 'home') return V.root === 'mp' ? 'Back to Course Map' : 'Back to Study';
+    if (origin === 'progress') return 'Back to Progress';
     if (origin === 'lessons') return 'Back to Lessons';
-    return 'Back to practice tests';
+    return 'Back to Practice tests';
   }
 
   // The first visit of a student who has not done the setup yet is the setup page
@@ -1114,10 +1182,12 @@
     var set = state.examSet[state.state];
     var nodate = f.elements.nodate && f.elements.nodate.checked;
     var ex = nodate ? null : examFromInput(f.elements.date.value);
-    if (nodate) { set.exam = null; set.examUnknown = true; } else if (ex) { set.exam = ex; set.examUnknown = false; }
+    set.exam = ex;
+    set.examUnknown = !!nodate;
     var noscore = f.elements.noscore && f.elements.noscore.checked;
     var tg = parseInt(f.elements.target.value, 10);
-    if (noscore) { set.target = null; set.targetUnknown = true; } else if (tg >= 50 && tg <= 100) { set.target = tg; set.targetUnknown = false; }
+    set.target = !noscore && tg >= 50 && tg <= 100 ? tg : null;
+    set.targetUnknown = !!noscore;
     var picks = V.patrickReview ? [] : REQUIRED.slice();
     [].forEach.call(f.querySelectorAll('input[name="sub"]'), function (i) { if (i.checked) picks.push(i.value); });
     state.picks[state.state] = picks;
@@ -1321,7 +1391,7 @@
         }
         state.testTitle = vw.getAttribute('data-test-target');
       }
-      var testFromPage = ['home', 'lessons', 'practice'].includes(origin) && !history.state?.patrickPracticeOrigin;
+      var testFromPage = ['home', 'lessons', 'practice', 'progress'].includes(origin);
       var practiceOrigin = state.view === 'practice' && state.testTitle && testFromPage ? origin : null;
       var lessonOrigin = vw.closest('[data-r5-subject]')?.getAttribute('data-r5-subject')
         || vw.closest('[data-r5-nav-subject]')?.getAttribute('data-r5-nav-subject');
@@ -1404,6 +1474,7 @@
       state.testTitle = h.get('test');
     }
     state.view = ['home', 'lessons', 'lesson', 'questions', 'setup', 'settings', 'progress'].indexOf(v) > -1 ||
+      (V.patrickReview && v === 'diagnostic' && STATES[state.state].diag) ||
       (V.callReview && (v === 'practice' || (isNew() && ['final', 'final-sample'].includes(v)))) ? v : landing();
     if (!isNew() && (state.view === 'setup' || state.view === 'settings')) state.view = 'home';
     document.body.setAttribute('data-solo', h.get('solo') === '1' ? '1' : '0');
@@ -1439,8 +1510,17 @@
   if (linkedMenu) revealLessonMenu(-1, linkedMenu.subject);
   if (V.patrickReview) addEventListener('popstate', function (e) {
     state.pop = null;
+    // Back changes the student's destination, not the reviewer's preview size.
+    var screen = state.screen;
     var linkedMenu = readHash();
     var source = e.state?.patrickSource;
+    if (screen !== state.screen) {
+      state.screen = screen;
+      writeHash();
+      if (source) source = Object.assign({}, source, {
+        frame: screen === 'phone' ? 0 : -1, windowTop: 0, frameTop: 0
+      });
+    }
     if (source?.section && source.testTitle) state.lvOpen[state.state][source.section] = true;
     if (V.root === 'pr' && state.view === 'progress' && source?.section && source.lessonTitle) {
       selectCourseSubject(source.section);
