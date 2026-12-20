@@ -86,7 +86,8 @@
     var st = m.left === 0 ? 'Lessons done' : p && p.warn ? 'Tight schedule' : 'On track';
     return '<p class="mp-goal"><span class="mp-goal-d"><b>' + S.exam.days + '</b>' + (S.exam.days === 1 ? ' day' : ' days') + ' to your exam</span><span class="mp-sep" aria-hidden="true"></span>' +
       '<span>' + S.exam.long + '</span>' +
-      '<span class="mp-state' + (p && p.warn ? ' is-warn' : '') + '">' + st + '</span><a href="#" class="mp-edit" data-view="settings">Change</a>' + R.tag() + '</p>';
+      '<span class="mp-state' + (p && p.warn ? ' is-warn' : '') + '">' + st + '</span>' +
+      '<span class="mp-goal-action"><a href="#" class="mp-edit" data-view="settings">Change</a>' + R.tag() + '</span></p>';
   }
 
   function upNext(m, R, today) {
@@ -96,11 +97,12 @@
     if (m.next && (patrick || S.done !== 'all')) {
       var s = m.next.sec, diag = s.intro && m.next.idx === 3;
       o.id = s.id; o.title = m.next.title;
-      o.meta = (s.intro && !m.next.idx ? '' : s.name + ' · ') + 'Lesson ' + (m.next.idx + 1) + ' of ' + s.total + (diag ? ' · 40 questions' : ' · Video');
+      var subject = s.intro && !m.next.idx ? '' : '<span class="mp-meta-subject">' + R.esc(s.name) + '<span> · </span></span>';
+      o.meta = subject + 'Lesson ' + (m.next.idx + 1) + ' of ' + s.total + (diag ? ' · 40 questions' : ' · Video');
       o.btn = m.done === 0 ? (patrick ? 'Start the introduction' : 'Start here') : diag ? 'Open diagnostic test' : 'Continue lesson';
       o.where = 'The lesson page: ' + m.next.title;
       o.lessonSubject = s.id;
-      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic Test · ' + s.diag + ' of 5 correct';
+      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic Test (' + s.diag + ' of 5 correct)';
       if (!patrick) {
         var p = m.nf ? R.pace(m) : null;
         if (p && p.perDay) o.today = 'Today: ' + R.plural(p.perDay, 'lesson') + ', marked on the map';

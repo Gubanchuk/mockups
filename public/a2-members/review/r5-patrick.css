@@ -1,19 +1,107 @@
-.r5-review-bar { line-height: 1.35; }
-.r5-review-bar [hidden] { display: none; }
-.r5-variants { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid #43536a; border-radius: 7px; }
-.r5-variants a { padding: 7px 10px; text-decoration: none; border-radius: 4px; white-space: nowrap; }
-.r5-variants a:hover { color: #fff; }
-.r5-variants a[aria-current] { background: #e7eff9; color: #16202e; font-weight: 700; }
-.r5-preview-options, .r5-preview-extra { display: contents; }
-.r5-preview-options > summary, .r5-preview-current > span { display: none; }
-.r5-review-bar:has([data-key="screen"] [data-value="laptop"][aria-pressed="true"]) [data-preview-current="desktop"],
-.r5-review-bar:has([data-key="screen"] [data-value="phone"][aria-pressed="true"]) [data-preview-current="phone"],
-.r5-review-bar:has(.mock-group:not([hidden]) [data-key="first"] [data-value="on"][aria-pressed="true"]) [data-preview-current="first"],
-.r5-review-bar:has(.mock-group:not([hidden]) [data-key="badges"] [data-value="off"][aria-pressed="true"]) [data-preview-current="badges"],
-.r5-review-bar:has(.mock-group:not([hidden]) [data-key="aiState"] [data-value="ok"][aria-pressed="true"]) [data-preview-current="ai"],
-.r5-review-bar:has(.mock-group:not([hidden]) [data-key="aiState"] [data-value="error"][aria-pressed="true"]) [data-preview-current="error"],
-.r5-review-bar:has(.mock-group:not([hidden]) [data-key="aiState"] [data-value="limit"][aria-pressed="true"]) [data-preview-current="limit"],
-.r5-review-bar:has(.mock-group:not([hidden]) [data-key="final"] [data-value="scored"][aria-pressed="true"]) [data-preview-current="scored"] { display: inline; }
+/* Review controls stay separate from the student's navigation. */
+.r5-review-bar {
+  flex-wrap: nowrap; gap: 12px; height: 54px; padding: 0 18px; white-space: nowrap;
+  font: 550 13px/1.35 "Segoe UI", system-ui, sans-serif; color: #f4f7fc; background: #172337;
+}
+.r5-review-bar [hidden], .r5-review-bar :is(.short-label,.compact-back,.compact-screen,.layout-icon) { display: none; }
+.r5-review-bar :is(button,a) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px;
+  padding: 0 9px; border-radius: 6px; text-decoration: none;
+}
+.r5-review-bar :is(button,a):hover, .r5-review-bar > button[popovertarget]:has(+ :popover-open) { background: #354860; }
+.r5-review-bar :focus-visible { outline: 3px solid #6ab1ff; outline-offset: 2px; }
+.r5-review-bar svg { flex: none; }
+.r5-review-bar .chevron { width: 15px; color: #cdd8e9; }
+.r5-review-bar .review-back { margin-right: -12px; padding: 0 6px; }
+.r5-review-bar .layout-picker { font-size: 14px; font-weight: 650; }
+.r5-review-bar .student-picker { margin-left: auto; }
+.r5-review-bar .mock-seg { gap: 2px; padding: 3px; border-radius: 8px; background: #2c3b50; }
+.r5-review-bar .mock-seg button { min-height: 30px; color: #d3deef; }
+.r5-review-bar .review-version button { display: block; padding: 0 11px; }
+.r5-review-bar .review-version button[aria-pressed=true] { background: #ffdb78; color: #18263a; }
+.r5-review-bar .review-device button { width: 37px; }
+.r5-review-bar .review-device button[aria-pressed=true] { background: #f6f9ff; color: #152943; }
+.review-options b { font-size: 11px; padding: 2px 6px; border-radius: 5px; background: #ffdb78; color: #18263a; }
+.r5-review-bar .review-pop {
+  position: fixed; inset: calc(var(--mock-h,54px) + 6px) 12px auto auto; margin: 0;
+  width: 226px; max-width: calc(100% - 24px); max-height: calc(100dvh - var(--mock-h,54px) - 16px);
+  padding: 8px; border: 1px solid #dce4ef; border-radius: 13px; overflow: auto; overscroll-behavior: contain;
+  box-shadow: 0 12px 40px #0f244629; color: #192f4e; background: white; font-size: 14px;
+}
+.r5-review-bar #layouts { left: 12px; right: auto; }
+.r5-review-bar #layouts [data-layout] { display: flex; }
+.review-pop > strong { display: block; padding: 8px 11px; color: #52647c; font-size: 13px; }
+.r5-review-bar #students .mock-seg { display: grid; padding: 0; background: transparent; }
+.r5-review-bar #students button, .r5-review-bar #layouts a {
+  width: 100%; justify-content: space-between; min-height: 40px; padding: 0 11px; color: #192f4e;
+}
+.r5-review-bar #students button:hover,.r5-review-bar #layouts a:hover,.r5-review-bar #options button:hover { background: #eef4fc; }
+.r5-review-bar #students button[aria-pressed=true],.r5-review-bar #layouts a[aria-current] { background: #eaf2fe; color: #154fb2; }
+#students [aria-pressed=true]::after,#layouts [aria-current]::after {
+  content: ""; width: 6px; height: 11px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translate(-3px,-1px) rotate(45deg);
+}
+.r5-review-bar #options { width: 344px; padding: 12px 17px 14px; }
+#options :is(header,footer,.mock-group) { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#options .mock-group[hidden] { display: none; }
+#options header { font-size: 16px; padding-bottom: 8px; }
+#options .mock-group { min-height: 52px; border-top: 1px solid #e8edf5; cursor: pointer; }
+#options select { color: inherit; font: inherit; font-size: 13px; padding: 7px; background: white; border: 1px solid #cbd6e5; border-radius: 7px; cursor: pointer; }
+#options input {
+  appearance: none; margin: 0; width: 42px; height: 25px; padding: 3px; border-radius: 24px; cursor: pointer; background: #68788f;
+}
+#options input::before { content: ""; display: block; width: 19px; height: 19px; border-radius: 50%; background: white; }
+#options input:checked { background: #155bd5; }
+#options input:checked::before { transform: translateX(17px); }
+#options footer { padding-top: 12px; border-top: 1px solid #e8edf5; }
+#options [data-reset-preview] { font-size: 13px; color: #36567a; }
+.r5-review-bar #options footer button:last-child { min-width: 76px; min-height: 36px; background: #155bd5; color: white; }
+.r5-review-bar #options footer button:last-child:hover { background: #1247a0; }
+.review-hint { color: #52647c; font-size: 13px; white-space: normal; margin: 8px 0 12px; }
+[data-feat=new] .review-hint, [data-feat=base] #options [data-reset-preview] { display: none; }
+[data-feat=base] #options footer { justify-content: flex-end; }
+@media (min-width: 761px) {
+  [data-feat=base] .r5-review-bar .review-options, #options .compact-screen { display: none; }
+}
+@media (max-width: 940px) {
+  .r5-review-bar { gap: 6px; padding-inline: 10px; }
+  .r5-review-bar .review-back { margin-right: -6px; }
+  .r5-review-bar .review-options span { display: none; }
+  .r5-review-bar .review-version button { padding-inline: 7px; }
+}
+@media (max-width: 820px) {
+  .r5-review-bar .review-back { display: none; }
+  .r5-review-bar #layouts .compact-back { display: flex; border-top: 1px solid #e1e9f4; margin-top: 5px; font-size: 13px; }
+  .r5-review-bar .layout-picker { font-size: 13px; }
+  .r5-review-bar .student-picker { gap: 5px; }
+}
+@media (max-width: 760px) {
+  .r5-review-bar { height: 50px; gap: 4px; padding-inline: 7px; }
+  .r5-review-bar .review-device { display: none; }
+  .r5-review-bar > button { padding-inline: 6px; min-width: 34px; min-height: 38px; }
+}
+@media (max-width: 660px) {
+  .r5-review-bar .layout-picker span, .r5-review-bar .layout-picker .chevron { display: none; }
+  .r5-review-bar .layout-icon { display: block; }
+}
+@media (max-width: 508px) {
+  .r5-review-bar .student-picker :is(span,.chevron) { display: none; }
+  .r5-review-bar .review-version { flex: 1; }
+  .r5-review-bar .review-version button { flex: auto; padding: 0 4px; font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .r5-review-bar { padding-inline: 3px; gap: 2px; }
+  .r5-review-bar .review-version button span { display: none; }
+  .r5-review-bar .review-version button .short-label { display: inline; }
+  .r5-review-bar .review-options { gap: 3px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #options input::before { transition: transform .16s ease-out; }
+}
+@media (forced-colors:active) {
+  #options input { appearance: auto; }
+  #options input::before { display: none; }
+  .r5-review-bar [aria-pressed=true] { outline: 2px solid Highlight; }
+}
 .r5-demo .pr { --sans: "Source Sans 3", "Segoe UI", Arial, sans-serif; }
 .r5-demo .r3-toast { pointer-events: none; }
 .pr.r5-review { --mint-deep: #096a43; }
@@ -326,21 +414,6 @@
 }
 .r5-review.is-phone .r4-ls-loop :is(span, em) { overflow-wrap: anywhere; }
 
-@media (max-width: 760px) {
-  .r5-review-bar { gap: 5px 10px; padding-block: 6px; }
-  .r5-review-bar .mock-seg button { padding: 5px 8px; }
-  .r5-review-bar .r5-variants a { padding-block: 6px; }
-  .r5-preview-options { display: block; flex-basis: 100%; }
-  .r5-preview-options > summary { display: list-item; width: fit-content; padding: 4px 0; color: #e7eff9; cursor: pointer; }
-  .r5-preview-options > summary:focus-visible { outline: 2px solid #e7eff9; outline-offset: 2px; }
-  .r5-preview-current { margin-inline-start: 5px; color: #c7d2e1; }
-  .r5-preview-extra { display: flex; flex-wrap: wrap; gap: 5px 10px; max-height: 42dvh; padding: 4px 1px 0; overflow: auto; }
-  .r5-preview-options:not([open]) > .r5-preview-extra { display: none; }
-}
-
-@media (min-width: 761px) {
-  .r5-preview-options::details-content { display: contents; }
-}
 @media (min-width: 1024px) {
   .r5-review:not(.is-phone) .pr-next:has(.pr-preview-art) { grid-template-columns: minmax(0, 32fr) minmax(0, 68fr); }
 }

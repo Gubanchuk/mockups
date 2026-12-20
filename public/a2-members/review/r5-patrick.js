@@ -2,26 +2,53 @@
   "use strict";
 
   const layout = new URLSearchParams(location.search).get("layout") === "map" ? "map" : "study";
-  document.querySelector('[data-layout="' + layout + '"]').setAttribute("aria-current", "page");
-  document.querySelector(".r5-variants").addEventListener("click", (event) => {
-    const link = event.target.closest("[data-layout]");
-    if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const next = new URL(link.href);
+  const stage = document.getElementById("stage");
+  const toolbar = document.querySelector(".r5-review-bar");
+  const currentLayout = toolbar.querySelector('[data-layout="' + layout + '"]');
+  currentLayout.setAttribute("aria-current", "page");
+  const layoutButton = toolbar.querySelector(".layout-picker");
+  layoutButton.querySelector("span").textContent = currentLayout.textContent;
+  layoutButton.setAttribute("aria-label", "Switch layout, " + currentLayout.textContent);
+
+  function syncPreview(state) {
+    const student = toolbar.querySelector('[data-key="state"] [aria-pressed="true"]').textContent;
+    const button = toolbar.querySelector(".student-picker");
+    button.querySelector("span").textContent = student;
+    button.setAttribute("aria-label", "Student, " + student);
+    for (const field of toolbar.querySelectorAll("[data-option]")) {
+      const value = state[field.dataset.option];
+      if (field.type === "checkbox") field.checked = value === "on";
+      else field.value = value;
+    }
+    const count = state.feat === "new" ? [
+      state.badges === "off", state.first === "on", state.ai === "on",
+      state.state === "done" && state.final === "scored"
+    ].filter(Boolean).length : 0;
+    const counter = toolbar.querySelector(".review-options b");
+    counter.hidden = !count;
+    counter.textContent = count;
+    counter.parentElement.setAttribute("aria-label", count ? "Options, " + count + " changed" : "Options");
+
+    // Keep comparison settings, including an explicit first visit, across both layouts.
     const current = new URLSearchParams(location.hash.slice(1));
     const hash = new URLSearchParams();
     for (const key of ["state", "feat", "screen", "solo", "ai", "aist", "badges", "final", "practice"]) {
       if (current.has(key)) hash.set(key, current.get(key));
     }
-    next.hash = hash.toString();
-    location.href = next.href;
+    if (state.view === "setup" || state.view === "home") hash.set("view", state.view);
+    for (const link of toolbar.querySelectorAll("[data-layout]")) link.hash = hash.toString();
+  }
+
+  // Native popovers supply light dismiss, focus return and Escape without trapping the page.
+  const alignStudent = () => {
+    const right = innerWidth - toolbar.querySelector(".student-picker").getBoundingClientRect().right;
+    toolbar.querySelector("#students").style.right = Math.max(10, Math.min(right, innerWidth - 240)) + "px";
+  };
+  toolbar.querySelector("#students").addEventListener("beforetoggle", alignStudent);
+  window.addEventListener("resize", alignStudent);
+  toolbar.addEventListener("keydown", event => {
+    if (event.key === "Escape" && toolbar.querySelector(":popover-open")) event.stopPropagation();
   });
-  const stage = document.getElementById("stage");
-  const preview = document.querySelector(".r5-preview-options");
-  const narrowPreview = matchMedia("(max-width: 760px)");
-  const resetPreview = () => { preview.open = !narrowPreview.matches; };
-  narrowPreview.addEventListener("change", resetPreview);
-  resetPreview();
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -442,5 +469,5 @@
       '<ul>' + rows + '</ul></section>';
   }
 
-  window.R5Patrick = { layout, page, greeting, studyGuide, completion, todayLessons, course, progressLessons, studyNext, diagnostic, lessonGroup };
+  window.R5Patrick = { layout, syncPreview, page, greeting, studyGuide, completion, todayLessons, course, progressLessons, studyNext, diagnostic, lessonGroup };
 })();

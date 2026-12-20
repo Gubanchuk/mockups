@@ -805,6 +805,9 @@
   }
   function aiBody(m) {
     var k = m.key, ps = aiPrompts(m), free = state.aiFree[k], cur = ps.filter(function (p) { return p.id === state.aiQ[k]; })[0];
+    // At the daily limit keep past answers readable without suggesting a new question.
+    var limited = V.patrickReview && state.aiState === 'limit';
+    if (limited && (!cur || free)) return '<p class="r4-ai-lead">You can still ask Claire in the comments under a lesson.</p>';
     var sample = state.badges === 'off' ? '' : '<p class="r4-ai-sample">Sample answer</p>';
     if (!free && !cur) {
       return V.callReview ? '<p class="r4-ai-lead">Ask about a lesson, a practice question or what to study next.</p>'
@@ -816,7 +819,7 @@
     } else if (cur.quiz) {
       var z = cur.quiz, pick = state.aiPick[k];
       msgs.push({ me: esc(cur.q) }, { bot: '<p>From <b>' + esc(cur.from) + '</b>: ' + z.q + '</p><div class="r4-ai-opts">' + z.opts.map(function (o, n) {
-        return '<button type="button" class="r4-ai-opt" data-ai-pick="' + n + '"' + (pick != null ? ' disabled' : '') + (pick === n ? ' aria-pressed="true"' : '') + '>' + o + '</button>';
+        return '<button type="button" class="r4-ai-opt" data-ai-pick="' + n + '"' + (limited || pick != null ? ' disabled' : '') + (pick === n ? ' aria-pressed="true"' : '') + '>' + o + '</button>';
       }).join('') + '</div>' });
       if (pick != null) msgs.push({ me: z.opts[pick] }, { bot: '<p><b>' + (pick === z.ok ? 'Right.' : 'Not quite: it&#39;s ' + z.okText + '.') + '</b> ' + z.why + '</p>' + sample });
     } else {
@@ -895,6 +898,42 @@
   if (V.patrickReview) {
     state.nav = 'left';
     state.picks.new = REQUIRED.slice();
+    // Pass the saved demo plan through one same-tab layout change only.
+    // No drafts, replies, AI text or exam details are added to shared links.
+    const transferKey = 'a2-review:layout-transition';
+    const layouts = document.querySelector('.r5-variants');
+    layouts.addEventListener('click', function (e) {
+      const link = e.target.closest('a[data-layout]');
+      if (!link || e.button || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const students = {};
+      for (const id of Object.keys(STATES)) {
+        students[id] = { plan: state.examSet[id], picks: state.picks[id], setup: state.setup[id],
+          read: state.read[id], marks: Array.from(lessonMarks[id]) };
+      }
+      try {
+        sessionStorage.setItem(transferKey, JSON.stringify({ to: link.href, time: Date.now(), students }));
+      } catch { /* Storage is optional in private previews. */ }
+    });
+    try {
+      const transfer = JSON.parse(sessionStorage.getItem(transferKey));
+      sessionStorage.removeItem(transferKey);
+      if (transfer?.to === location.href && Date.now() - transfer.time < 30000) {
+        for (const id of Object.keys(STATES)) {
+          const saved = transfer.students[id];
+          if (!saved || !Array.isArray(saved.picks)) continue;
+          const plan = saved.plan;
+          if (plan && 'target' in plan) state.examSet[id] = {
+            exam: examFromInput(plan.exam?.iso), examUnknown: !!plan.examUnknown,
+            target: Number.isInteger(plan.target) && plan.target >= 50 && plan.target <= 100 ? plan.target : null,
+            targetUnknown: !!plan.targetUnknown
+          };
+          state.picks[id] = ALL.filter(subject => saved.picks.includes(subject));
+          if (['done','skipped'].includes(saved.setup)) state.setup[id] = saved.setup;
+          state.read[id] = !!saved.read;
+          lessonMarks[id] = new Map(saved.marks);
+        }
+      }
+    } catch { /* A missing or invalid transfer leaves the default demo usable. */ }
   }
 
   // The reviewer can resize the preview, fold the sidebar or switch phone frames
@@ -988,6 +1027,7 @@
     // A narrow header that also holds the Claire AI button gives it room (see r4-ux-extra.css)
     document.body.setAttribute('data-ai-hdr', state.ai === 'on' && state.view !== 'setup' && state.nav !== 'left' ? '1' : '0');
     document.body.setAttribute('data-feat', state.feat);
+    if (V.patrickReview) window.R5Patrick.syncPreview(state);
   }
 
   function alignTip(t) {
@@ -1152,18 +1192,34 @@
     return 'home';
   }
 
-  document.querySelector('.mock-bar').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-value]'); if (!b) return;
-    var k = b.parentNode.getAttribute('data-key');
-    state[k] = b.getAttribute('data-value');
+  var bar = document.querySelector('.mock-bar');
+  function changePreview(k, value) {
+    state[k] = value;
     if (k === 'ai' && state.ai === 'off') state.aiOpen = false;
     if (V.callReview && k === 'feat' && !isNew()) { state.ai = 'off'; state.aiOpen = false; }
     state.pop = null;
-    // First visit is the only page switch left in the bar: the other pages open from the site's own menu
     if (k === 'first') state.view = state.first === 'on' ? 'setup' : 'home';
     if (k === 'state' || k === 'feat') state.view = landing();
     if (!isNew() && (state.view === 'setup' || state.view === 'settings')) state.view = 'home';
     toTop(); writeHash(); render();
+  }
+
+  bar.addEventListener('click', function (e) {
+    if (e.target.closest('[data-reset-preview]')) {
+      Object.assign(state, { badges: 'on', ai: 'off', aiOpen: false, aiState: 'ok', final: 'waiting' });
+      if (state.view === 'setup') state.view = 'home';
+      toTop(); writeHash(); render();
+      return;
+    }
+    var b = e.target.closest('button[data-value]'); if (!b) return;
+    var k = b.parentNode.getAttribute('data-key');
+    if (k === 'state') b.closest('[popover]')?.hidePopover();
+    if (k === 'feat' && state.feat === b.dataset.value) return;
+    changePreview(k, b.dataset.value);
+  });
+  bar.addEventListener('change', function (e) {
+    var field = e.target.closest('[data-option]'); if (!field) return;
+    changePreview(field.dataset.option, field.type === 'checkbox' ? (field.checked ? 'on' : 'off') : field.value);
   });
 
   var toastTimer;
@@ -1542,7 +1598,6 @@
     if (source.frame >= 0) contentFrame(source.frame).scrollTop = source.frameTop;
   });
 
-  var bar = document.querySelector('.mock-bar');
   function barHeight() { document.documentElement.style.setProperty('--mock-h', (bar && getComputedStyle(bar).display !== 'none' ? bar.offsetHeight : 0) + 'px'); }
   barHeight(); addEventListener('resize', barHeight);
   // The bar changes height when a switch adds or hides a group (Claire AI adds AI state), so the page follows it, not only the window

@@ -12,83 +12,74 @@
   <link rel="stylesheet" href="r4-map-ux.css">
   <link rel="stylesheet" href="r4-ux-extra.css">
   <link rel="stylesheet" href="r4-call-review.css?v=today-panel">
-  <link rel="stylesheet" href="r5-patrick.css?v=progress-alignment">
-  <link rel="stylesheet" href="member-home.css?v=member-home-8">
+  <link rel="stylesheet" href="r5-patrick.css?v=panel-a1">
+  <link rel="stylesheet" href="member-home.css?v=visual-3">
 </head>
 <body class="r5-demo" data-screen="laptop">
-  <div class="mock-bar r5-review-bar" role="toolbar" aria-label="Mockup options">
-    <nav class="r5-variants" aria-label="Mockup versions">
+  <div class="mock-bar r5-review-bar" role="group" aria-label="Mockup options">
+    <a class="review-back" href="/a2-members" aria-label="Back to A2 member area" title="Back to A2 member area"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></a>
+    <button class="layout-picker" popovertarget="layouts" title="Switch layout">
+      <svg class="layout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16"/></svg><span></span><svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <nav id="layouts" class="review-pop r5-variants" popover aria-label="Mockup layouts">
+      <strong>Layout</strong>
       <a href="?layout=study" data-layout="study">Study &amp; Progress</a>
       <a href="?layout=map" data-layout="map">Course Map</a>
+      <a class="compact-back" href="/a2-members">Back to A2 member area</a>
     </nav>
-    <div class="mock-group"><span>Version</span>
-      <div class="mock-seg" data-key="feat">
-        <button data-value="base">Redesign only</button>
-        <button data-value="new">With new features</button>
-      </div>
+    <div class="mock-seg review-version" data-key="feat" role="group" aria-label="Version">
+      <button data-value="base">Redesign<span> only</span></button>
+      <button data-value="new"><span>With new features</span><span class="short-label">+ Features</span></button>
     </div>
-    <div class="mock-group"><span>Student</span>
+    <button class="student-picker" popovertarget="students" title="Student">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7"/></svg><span></span><svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="students" class="review-pop" popover role="group" aria-label="Student">
+      <strong>Student</strong>
       <div class="mock-seg" data-key="state">
         <button data-value="new">Just bought</button>
         <button data-value="progress">In progress</button>
         <button data-value="done">All lessons done</button>
       </div>
     </div>
-    <details class="r5-preview-options" open>
-      <summary>Preview options <span class="r5-preview-current">
-        <span data-preview-current="desktop">Desktop</span><span data-preview-current="phone">Phone</span>
-        <span data-preview-current="first"> · First visit</span><span data-preview-current="badges"> · New labels hidden</span>
-        <span data-preview-current="ai"> · AI on</span><span data-preview-current="error"> · AI error</span><span data-preview-current="limit"> · AI limit reached</span>
-        <span data-preview-current="scored"> · Final result</span>
-      </span></summary>
-      <div class="r5-preview-extra">
-        <div class="mock-group"><span>Screen</span>
-          <div class="mock-seg" data-key="screen">
-            <button data-value="laptop">Desktop</button>
-            <button data-value="phone">Phone</button>
-          </div>
-        </div>
-        <div class="mock-group" data-only-new hidden><span>First visit</span>
-          <div class="mock-seg" data-key="first">
-            <button data-value="off">Off</button>
-            <button data-value="on">On</button>
-          </div>
-        </div>
-        <div class="mock-group" data-only-new hidden><span>New labels</span>
-          <div class="mock-seg" data-key="badges">
-            <button data-value="on">Show</button>
-            <button data-value="off">Hide</button>
-          </div>
-        </div>
-        <div class="mock-group" data-review-ai hidden><span>Claire AI</span>
-          <div class="mock-seg" data-key="ai">
-            <button data-value="off">Off</button>
-            <button data-value="on">On</button>
-          </div>
-        </div>
-        <div class="mock-group" data-only-ai hidden><span>AI state</span>
-          <div class="mock-seg" data-key="aiState">
-            <button data-value="ok">Normal</button>
-            <button data-value="error">Error</button>
-            <button data-value="limit">Limit reached</button>
-          </div>
-        </div>
-        <div class="mock-group" data-final-switch hidden><span>Final test (sample)</span>
-          <div class="mock-seg" data-key="final">
-            <button data-value="waiting">No result</button>
-            <button data-value="scored">With result</button>
-          </div>
-        </div>
-      </div>
-    </details>
+    <div class="mock-seg review-device" data-key="screen" role="group" aria-label="Screen">
+      <button data-value="laptop" aria-label="Desktop" title="Desktop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H3zM12 17v3m-4 0h8"/></svg></button>
+      <button data-value="phone" aria-label="Phone" title="Phone"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10q1 0 1 1v18q0 1-1 1H7q-1 0-1-1V3q0-1 1-1zM11 19h2"/></svg></button>
+    </div>
+    <button class="review-options" popovertarget="options" aria-label="Options" title="Options">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>
+      <span>Options</span><b hidden></b>
+    </button>
+    <div id="options" class="review-pop" popover role="group" aria-label="Preview settings">
+      <header><strong>Preview settings</strong>
+        <button popovertarget="options" popovertargetaction="hide" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </header>
+      <label class="mock-group compact-screen">Screen
+        <select data-option="screen"><option value="laptop">Responsive</option><option value="phone">Phone frames</option></select>
+      </label>
+      <label class="mock-group" data-only-new hidden>New labels<input type="checkbox" role="switch" data-option="badges"></label>
+      <label class="mock-group" data-only-new hidden>First visit<input type="checkbox" role="switch" data-option="first"></label>
+      <label class="mock-group" data-final-switch hidden>Final test
+        <select data-option="final"><option value="waiting">No result</option><option value="scored">With result</option></select>
+      </label>
+      <label class="mock-group" data-review-ai hidden>Claire AI<input type="checkbox" role="switch" data-option="ai"></label>
+      <label class="mock-group" data-only-ai hidden>AI state
+        <select data-option="aiState"><option value="ok">Normal</option><option value="error">Error</option><option value="limit">Limit reached</option></select>
+      </label>
+      <p class="review-hint">Select “With new features” to preview first visit, new labels and Claire AI.</p>
+      <footer>
+        <button data-reset-preview>Reset options</button>
+        <button popovertarget="options" popovertargetaction="hide">Done</button>
+      </footer>
+    </div>
   </div>
 
   <div class="stage" id="stage"></div>
   <script src="data/course.js"></script>
   <script src="r4-call-review.js?v=member-home-8"></script>
-  <script src="r5-patrick.js?v=member-home-7"></script>
-  <script src="r4-prep-ux.js?v=member-home-7"></script>
-  <script src="r4-map-ux.js?v=member-home-7"></script>
-  <script src="r4-core-ux.js?v=member-home-7"></script>
+  <script src="r5-patrick.js?v=panel-a1"></script>
+  <script src="r4-prep-ux.js?v=visual-2"></script>
+  <script src="r4-map-ux.js?v=visual-3"></script>
+  <script src="r4-core-ux.js?v=panel-a3"></script>
 </body>
 </html>

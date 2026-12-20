@@ -72,7 +72,7 @@
       o.lessonSubject = s.id;
       if (diag) o.note = 'Shows where you\'re strong and where you can grow.';
       if (patrick && !m.nf && m.done === 0) o.note = 'After the introduction, study the subjects your school requires.';
-      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic Test · ' + s.diag + ' of 5 correct';
+      if (m.nf && s.diag != null && s.diag <= 2) o.why = 'Diagnostic Test (' + s.diag + ' of 5 correct)';
       var p = m.nf ? R.pace(m) : null;
       if (p && p.tight) o.today = p.text;
       else if (p && p.perDay) o.today = 'Daily goal · ' + R.plural(p.perDay, 'lesson');
